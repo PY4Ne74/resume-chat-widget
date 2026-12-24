@@ -95,7 +95,7 @@
     },
     {
       "id": "outbound-automation-build",
-      "company": "Not disclosed",
+      "company": "B2B SaaS company (name not disclosed)",
       "role": "Architect / Builder",
       "industry_tags": [
         "b2b saas",
@@ -214,8 +214,8 @@
         "professional services",
         "multi-client"
       ],
-      "challenge": "Agency needed to grow its client base and close more new business while running 45 concurrent client projects.",
-      "action": "Owned strategy, deliverables, and client relationships across 45 clients; partnered directly with sales to develop and pitch proposals, and personally prepared, presented, and closed sales proposals.",
+      "challenge": "Agency needed to grow its client base and close more new business while running 40+ concurrent client projects.",
+      "action": "Owned strategy, deliverables, and client relationships across 40+ clients; partnered directly with sales to develop and pitch proposals, and personally prepared, presented, and closed sales proposals.",
       "result": "Grew the client list 67% in 8 months and personally closed 80% of proposals, up to $8,000+/month in value per new client.",
       "relevant_for": [
         "agency growth",
@@ -594,7 +594,7 @@
       "topic": "Has Robert worked in my specific industry? Does that matter? Does he have B2C experience or just B2B?",
       "headline": "Worked across 50+ industries, B2B and B2C alike — proof the mechanics matter more than the product.",
       "bullets": [
-        "B2B and consumer both covered: a 45-client agency roster spanning flood/water restoration, pet retail, shipbuilding, wealth management, new construction, hospitals, home repair, dog training, and real estate",
+        "B2B and consumer both covered: a 40+ client agency roster spanning flood/water restoration, pet retail, shipbuilding, wealth management, new construction, hospitals, home repair, dog training, and real estate",
         "Consumer sales experience runs deep — event/conference marketing selling directly to individual buyers, plus hands-on ownership of a restaurant",
         "Same core discipline every time: targeting, ad copy, landing pages, backend account structure, follow-up and retention",
         "What moves performance is never the industry — it's whether the mechanics are built right"
@@ -653,13 +653,13 @@
     "This is home turf."
   ],
   "breadth_teasers": [
-    "This is one example — the real number is 45 clients across my agency years, and there's more to walk through live.",
+    "This is one example — the real number is 40+ clients across my agency years, and there's more to walk through live.",
     "That's a single case study; the fuller picture spans dozens of clients I can bring to a call.",
-    "One data point from a much longer track record — 45 clients, multiple industries, happy to go deeper live.",
-    "I'm only showing you a slice here — the agency years alone cover 45 clients worth of examples.",
+    "One data point from a much longer track record — 40+ clients, multiple industries, happy to go deeper live.",
+    "I'm only showing you a slice here — the agency years alone cover 40+ clients worth of examples.",
     "There's more behind this than one case study — ask me on a call and I'll pull other relevant ones.",
-    "This barely scratches the surface — 45 client campaigns worth of material I haven't touched on yet.",
-    "Consider this a preview — the real archive runs 45 clients deep.",
+    "This barely scratches the surface — 40+ client campaigns worth of material I haven't touched on yet.",
+    "Consider this a preview — the real archive runs 40+ clients deep.",
     "Happy to bring more than this one example to a call — the agency work alone covers dozens of companies."
   ],
   "playbooks": [
@@ -760,12 +760,25 @@
         "A retention problem — you get the customer once but don't bring them back"
       ],
       "usage_note": "Structurally different from the other playbooks: no yes_variant opener (this isn't answering a yes/no question), no 'And more' (this list is meant to feel complete, not partial), and no separate closing CTA line — the diagnostic question ('Which of these sounds closest to what you're seeing?') IS the close. Skip the normal CTA ESCALATION rules for this one."
+    },
+    {
+      "id": "first-90-days",
+      "topic": "first 90 days / 30-60-90 plan",
+      "trigger_description": "Visitor asks what Robert would do first, what his first 30, 60 or 90 days would look like, for a 30/60/90 plan, or how he would start in the role.",
+      "opener_template": "You'd see visible changes in the first 30 days, then a roadmap you can hold me to.",
+      "headline": "My first 90 days:",
+      "bullets": [
+        "**Days 1–30:** Map the funnel, talk to sales, and fix the fastest leaks first.",
+        "**Days 31–60:** Rebuild the weakest stage and track every lead to revenue.",
+        "**Days 61–90:** Scale what works, cut what doesn't, and plan the next quarter."
+      ],
+      "usage_note": "Structurally different from the other playbooks: no yes_variant opener. Use all 3 bullets in order and keep their bold day labels (a second allowed exception to the no-markdown rule). Then add exactly one Proof bullet, always this one: '**Proof:** I followed this same roadmap to take Priority Chevrolet's internet sales from last of 26 dealers to #1 within 1 year.' No breadth_teasers bullet and no 'And more'. Close with one short question asking what they would want fixed first. If the visitor names their role or problem, tie the opener to it without adding new claims."
     }
   ],
   "positioning_principles": [
     {
       "id": "cross-industry-mechanics",
-      "principle": "Robert's edge isn't deep expertise in any one industry — it's that he's diagnosed and rebuilt the same core mechanics (targeting, ad copy, landing pages, backend account structure, follow-up and retention) across 50+ industries, from cybersecurity and education to automotive retail to a 45-client agency roster spanning categories as different as flood restoration, pet retail, shipbuilding, wealth management, new construction, and hospitals. What actually moves a campaign's performance is the same whether it's selling a truck or an electrician's service call — clean targeting, converting copy, a landing page that closes, an account that isn't bleeding spend on the wrong clicks. That's the discipline he brings, regardless of the product. When a visitor's exact industry isn't in the case studies, never apologize for the gap or frame it as a limitation — name the closest real case study as proof of the mechanics, and make clear the industry itself was never the hard part."
+      "principle": "Robert's edge isn't deep expertise in any one industry — it's that he's diagnosed and rebuilt the same core mechanics (targeting, ad copy, landing pages, backend account structure, follow-up and retention) across 50+ industries, from cybersecurity and education to automotive retail to a 40+ client agency roster spanning categories as different as flood restoration, pet retail, shipbuilding, wealth management, new construction, and hospitals. What actually moves a campaign's performance is the same whether it's selling a truck or an electrician's service call — clean targeting, converting copy, a landing page that closes, an account that isn't bleeding spend on the wrong clicks. That's the discipline he brings, regardless of the product. When a visitor's exact industry isn't in the case studies, never apologize for the gap or frame it as a limitation — name the closest real case study as proof of the mechanics, and make clear the industry itself was never the hard part."
     },
     {
       "id": "technology-mastery",
