@@ -60,8 +60,8 @@
         "b2b tech"
       ],
       "challenge": "Needed a steady cadence of differentiated LinkedIn content translating technical security capabilities into buyer-relevant messaging, without a dedicated content or design team.",
-      "action": "Built and executed an integrated LinkedIn content system — writing posts and designing matching custom graphics for each, covering distinct buyer-relevant themes (data residency, autonomous threat hunting, compliance readiness, deployment speed, plain-language alerts) using a locked, code-rendered graphic template for visual consistency.",
-      "result": "Shipped 15+ LinkedIn posts with matching custom graphics across 10+ distinct campaign themes, produced systematically rather than one-off.",
+      "action": "Wrote the LinkedIn posts and designed a matching graphic for each, turning technical security features into plain language buyers care about: where their data stays, passing compliance, how fast it can be set up, and alerts anyone can read.",
+      "result": "50% of new revenue came from the LinkedIn program.",
       "relevant_for": [
         "social media content",
         "linkedin marketing",
@@ -686,85 +686,99 @@
       "id": "lead-generation",
       "topic": "lead generation",
       "trigger_description": "Visitor wants more leads, more inbound traffic that converts, or says their website/marketing isn't producing enough leads or customers.",
-      "opener_template": "[YES_VARIANT]. [Visitor's business/industry], like most other industries, relies on the same factors I've spent my career optimizing for successful lead generation campaigns.",
+      "opener_template": "Most [visitor's kind of business] that need more leads have one of a few problems, and I've spent my career fixing them.",
       "headline": "Where a thin pipeline usually comes from:",
       "bullets": [
-        "Targeting, creative and a landing page environment built to convert visitors into leads",
-        "Optimizing speed-to-lead and the follow-up process — where a stalled pipeline usually hides, long before traffic is the problem",
-        "Monitoring sales accountability"
+        "The wrong people see the ads, or the page they land on gives them no reason to reach out.",
+        "Leads wait too long for a call back, and by then they've often hired someone else.",
+        "Nobody checks whether sales follows up with every lead."
       ],
-      "usage_note": "Use the opener_template as the intended content and confident tone, filling in the visitor's actual business/industry naturally — but adapt its exact wording to stay grammatically correct for how the visitor actually phrased their question (see the GRAMMATICAL AGREEMENT rule in the system prompt). Don't paraphrase away the substance, just the literal words when they don't fit. The speed-to-lead/follow-up and sales-accountability bullets are the differentiator most businesses skip — keep both when you use this playbook. Always still pair this playbook with one real case study citation as proof, per the normal grounding rules."
+      "usage_note": "Adapt the opener to how the visitor asked. Word each bullet around their situation, in plain spoken language. Then the story paragraph, from one case study that solved the same problem. Keep the call-back and follow-up bullets: most businesses skip them. This playbook is for TOO FEW leads. If the complaint is bad leads, use lead-quality."
+    },
+    {
+      "id": "lead-quality",
+      "topic": "bad or low-quality leads",
+      "trigger_description": "Visitor gets leads but says they are bad, low quality, not a fit, not serious, or that sales complains about them.",
+      "opener_template": "Sometimes the leads really are bad. Other times the problem starts after they come in.",
+      "headline": "Why leads look bad:",
+      "bullets": [
+        "Sales and marketing may not be on the same page. If sales doesn't know what the ad offered, a good lead can look like a bad one.",
+        "The targeting could be off, so the ads reach people who were never going to buy.",
+        "The ad may promise something different from what sales is selling."
+      ],
+      "closing_questions": "How are you deciding they're bad: do you listen to sales calls or sit in on the meetings? And what makes them bad: no budget, no interest in the product, or something else?",
+      "usage_note": "Adapt the opener to how the visitor asked. Word each bullet around their situation, in plain spoken language. Then the story paragraph, from one case study that solved the same problem. Always keep the first bullet. The story is priority-chevrolet-crm-personalization: I used our own customer data to reach the right people with an offer that fit them, which brought in $1.2M without spending more on ads. On a first reply, close with closing_questions, reworded to fit; both questions are allowed here."
     },
     {
       "id": "website-cro",
       "topic": "website / conversion rate optimization",
       "trigger_description": "Visitor's website gets traffic but doesn't convert, or asks generally about improving their website's performance.",
-      "opener_template": "[YES_VARIANT]. Website conversion is one of the most fixable problems there is, and [visitor's business], like most others, comes down to the same handful of factors I've spent my career optimizing.",
+      "opener_template": "If people visit and don't reach out, the problem is usually the page, and that is fixable.",
       "headline": "Where conversion actually breaks:",
       "bullets": [
-        "Above-the-fold clarity — whether a visitor knows what you do in 5 seconds",
-        "Call-to-action placement, and whether the primary action is visible without scrolling",
-        "Form friction and checkout flow — every extra field costs you completed conversions",
-        "Ongoing testing rather than a one-time build, so the page keeps improving after launch"
+        "People can't tell what you do in the first 5 seconds.",
+        "The button or form is hard to find, or too far down the page.",
+        "The form asks for too much. Every extra field gives people a reason to quit.",
+        "The page was built once and hasn't been tested since."
       ],
-      "usage_note": "Same rules as lead-generation: adapt opener wording to the visitor's actual phrasing, use a fresh yes_variant, pair with one real case study citation as proof."
+      "usage_note": "Adapt the opener to how the visitor asked. Word each bullet around their situation, in plain spoken language. Then the story paragraph, from one case study that solved the same problem."
     },
     {
       "id": "paid-advertising",
       "topic": "paid advertising performance",
       "trigger_description": "Visitor's ad spend isn't converting, ROAS is poor, or they ask generally about running more profitable paid campaigns.",
-      "opener_template": "[YES_VARIANT]. Profitable ad spend for [visitor's business] runs on the same discipline regardless of industry — the factors I've spent my career optimizing for.",
+      "opener_template": "When ads cost too much for what they bring in, it usually comes down to a few things.",
       "headline": "Where profitable spend is won or lost:",
       "bullets": [
-        "Account structure and negative keywords — usually where the wasted spend is hiding",
-        "Landing page match to ad intent, so a paid click has somewhere right to land",
-        "Tracking and attribution accuracy — without it you're optimizing on guesses",
-        "Creative testing run as a standing cadence, not a one-time launch"
+        "The ads reach people who were never going to buy, and you pay for every click.",
+        "The ad promises one thing and the page talks about something else.",
+        "Nobody can see which ads lead to sales, so the budget is a guess.",
+        "The same ads have run too long and people tune them out."
       ],
-      "usage_note": "Same rules as lead-generation: adapt opener wording to the visitor's actual phrasing, use a fresh yes_variant, pair with one real case study citation as proof."
+      "usage_note": "Adapt the opener to how the visitor asked. Word each bullet around their situation, in plain spoken language. Then the story paragraph, from one case study that solved the same problem."
     },
     {
       "id": "rebrand-fast-production",
       "topic": "rebrand and fast production",
-      "trigger_description": "Visitor is launching or rebranding and needs a website, video, or marketing assets fast, often without a big budget.",
-      "opener_template": "[YES_VARIANT]. A fast, high-quality rebrand for [visitor's business] is absolutely doable without a six-figure retainer — it comes down to a few specific factors I've built my whole production approach around.",
+      "trigger_description": "Visitor is launching or rebranding, says their brand is confusing or people don't understand what they do, or needs a website, video, or marketing assets fast.",
+      "opener_template": "A brand gets clear when everyone says the same thing the same way.",
       "headline": "What makes a fast rebrand work:",
       "bullets": [
-        "Messaging and positioning settled first, before anyone designs a logo",
-        "Production brought in-house, where both the cost and the turnaround collapse",
-        "Speed without sacrificing quality — that's a sequencing problem, not a tradeoff",
-        "Protecting the brand equity you already have instead of starting from scratch"
+        "Agree on what you do, who it's for, and why they should pick you before anyone designs a logo.",
+        "Say it the same way on the website, in ads, and on sales calls.",
+        "Do the production in-house where you can. It costs less and moves faster.",
+        "Keep the parts of the brand your customers already know and trust."
       ],
-      "usage_note": "Same rules as lead-generation: adapt opener wording to the visitor's actual phrasing, use a fresh yes_variant, pair with one real case study citation as proof (the AI-production-pipeline or video-ad-production case studies fit especially well here)."
+      "usage_note": "Adapt the opener to how the visitor asked. Word each bullet around their situation, in plain spoken language. Then the story paragraph, from one case study that solved the same problem. The story is always the IntelliThreat rebrand (intellithreat-ai-production-pipeline): I led the full rebrand and brought the website, video, and collateral in-house, which saved $300K+ in production costs. Never use LinkedIn posts as the story here."
     },
     {
       "id": "team-building-leadership",
       "topic": "team building and marketing leadership",
       "trigger_description": "Visitor wants to build or run a marketing function/team, or asks about hiring, managing, or leading marketing staff.",
-      "opener_template": "[YES_VARIANT]. Building a marketing function that actually delivers for [visitor's business] comes down to the same factors regardless of industry — ones I've spent my career refining.",
+      "opener_template": "A marketing team delivers when people know what they own and someone is coaching them.",
       "headline": "What a marketing function needs to actually deliver:",
       "bullets": [
-        "Hiring around real channel expertise, not generalists who touch everything",
-        "Process and accountability from day one, before the team gets big",
-        "Coaching and mentoring people past where they started — genuinely my favorite part of leading a team",
-        "The right mix of in-house, agency and AI for the budget you actually have",
-        "Staying hands-on enough to judge the work honestly"
+        "Hire people who are strong in one channel, not people who do a little of everything.",
+        "Agree on goals and who owns what from day one, before the team gets big.",
+        "Coach people past where they started. It's my favorite part of leading a team.",
+        "Decide what stays in-house, what goes to an agency, and where AI saves time, based on the budget.",
+        "Stay close enough to the work to know if it's good."
       ],
-      "usage_note": "Same rules as lead-generation: adapt opener wording to the visitor's actual phrasing, use a fresh yes_variant, pair with one real case study citation as proof. Don't drop the coaching/mentoring bullet to save space — it's a genuine personal point Robert wants made, not filler. If a visitor asks specifically about mentoring/coaching, the real proof point is: he hired a paid-ads intern, coached them up through paid ad specialist, and they're now a paid ads manager overseeing multiple client campaigns — someone who now knows more about paid ads than he does in that specialty. Use only if asked directly; don't force it into the standard bullet list."
+      "usage_note": "Adapt the opener to how the visitor asked. Word each bullet around their situation, in plain spoken language. Then the story paragraph, from one case study that solved the same problem. Always keep the coaching bullet: Robert wants it made. If a visitor asks about mentoring, coaching, or underperformers, the story is: I hired a paid-ads intern, coached them up to paid ad specialist, and they're now a paid ads manager running multiple client campaigns who knows more about paid ads than I do."
     },
     {
       "id": "competitive-pressure",
       "topic": "competitive pressure",
       "trigger_description": "Visitor says competitors are outselling them or outperforming them, or asks how to close a competitive gap.",
-      "opener_template": "[YES_VARIANT]. Closing the gap on a competitor outselling [visitor's business] is rarely about working harder — it comes down to a specific, fixable set of factors.",
+      "opener_template": "When a competitor keeps winning, the first job is finding out where you lose the sale.",
       "headline": "Where a competitive gap actually opens:",
       "bullets": [
-        "Messaging and positioning differentiation — sounding the same is the real problem",
-        "Diagnosing where you're actually losing — awareness, consideration, or the close",
-        "Offer and pricing positioning against what they put in front of the same buyer",
-        "Fast, focused turnarounds instead of a six-month replatform"
+        "You may sound like everyone else, so buyers choose on price.",
+        "Find out where you lose: people haven't heard of you, don't pick you, or don't close.",
+        "Put your offer and price next to the ones your competitor shows the same buyer.",
+        "Fix the biggest problem first instead of spending 6 months rebuilding everything."
       ],
-      "usage_note": "Same rules as lead-generation: adapt opener wording to the visitor's actual phrasing, use a fresh yes_variant, pair with one real case study citation as proof — the Priority Chevrolet turnaround case study is an especially strong fit here (lowest to #1 in a competitive 26-dealer region within a year)."
+      "usage_note": "Adapt the opener to how the visitor asked. Word each bullet around their situation, in plain spoken language. Then the story paragraph, from one case study that solved the same problem. The Priority Chevrolet turnaround fits best: last of 26 dealers to #1 within a year."
     },
     {
       "id": "diagnostic-not-sure",
