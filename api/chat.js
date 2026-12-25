@@ -349,7 +349,14 @@ module.exports = async (req, res) => {
         model: MODEL,
         max_tokens: MAX_OUTPUT_TOKENS,
         output_config: { effort: EFFORT },
-        system: buildSystemPrompt(turnNumber, hasJobPostingUrl),
+        // Cached so repeat messages don't pay full price for the same long instructions.
+        system: [
+          {
+            type: "text",
+            text: buildSystemPrompt(turnNumber, hasJobPostingUrl),
+            cache_control: { type: "ephemeral" },
+          },
+        ],
         messages,
         stream: true,
       }),
