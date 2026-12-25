@@ -649,28 +649,6 @@
       "bullets": []
     }
   ],
-  "yes_variants": [
-    "Absolutely, yes.",
-    "Yes — for sure.",
-    "Definitely, yes.",
-    "Confidently, yes.",
-    "Hands down, yes.",
-    "Without question, yes.",
-    "No doubt about it.",
-    "One hundred percent.",
-    "Easily — yes.",
-    "Certainly.",
-    "Short answer: yes.",
-    "This one's easy.",
-    "No hesitation here.",
-    "This is squarely my wheelhouse.",
-    "Count on it.",
-    "This is exactly my lane.",
-    "This is the work I've built my career on.",
-    "Without a doubt.",
-    "Happy to — yes.",
-    "This is home turf."
-  ],
   "breadth_teasers": [
     "This is one example — the real number is 40+ clients across my agency years, and there's more to walk through live.",
     "That's a single case study; the fuller picture spans dozens of clients I can bring to a call.",
@@ -792,7 +770,7 @@
         "A follow-up problem — leads go cold before anyone calls",
         "A retention problem — you get the customer once but don't bring them back"
       ],
-      "usage_note": "Structurally different from the other playbooks: no yes_variant opener (this isn't answering a yes/no question), no 'And more' (this list is meant to feel complete, not partial), and no separate closing CTA line — the diagnostic question ('Which of these sounds closest to what you're seeing?') IS the close. Skip the normal CTA ESCALATION rules for this one."
+      "usage_note": "Structurally different from the other playbooks: no 'And more' (this list is meant to feel complete, not partial), and no separate closing CTA line — the diagnostic question ('Which of these sounds closest to what you're seeing?') IS the close. Skip the normal CTA ESCALATION rules for this one."
     },
     {
       "id": "first-90-days",
@@ -805,7 +783,7 @@
         "**Days 31–60:** Rebuild the weakest stage and track every lead to revenue.",
         "**Days 61–90:** Scale what works, cut what doesn't, and plan the next quarter."
       ],
-      "usage_note": "Structurally different from the other playbooks: no yes_variant opener. Use all 3 bullets in order and keep their bold day labels (a second allowed exception to the no-markdown rule). Then add exactly one Proof bullet, always this one: '**Proof:** I followed this same roadmap to take Priority Chevrolet's internet sales from last of 26 dealers to #1 within 1 year.' No breadth_teasers bullet and no 'And more'. Close with one short question asking what they would want fixed first. If the visitor names their role or problem, tie the opener to it without adding new claims."
+      "usage_note": "Structurally different from the other playbooks: Use all 3 bullets in order and keep their bold day labels (a second allowed exception to the no-markdown rule). Then add exactly one Proof bullet, always this one: '**Proof:** I followed this same roadmap to take Priority Chevrolet's internet sales from last of 26 dealers to #1 within 1 year.' No breadth_teasers bullet and no 'And more'. Close with one short question asking what they would want fixed first. If the visitor names their role or problem, tie the opener to it without adding new claims."
     }
   ],
   "positioning_principles": [
