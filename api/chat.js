@@ -243,6 +243,7 @@ module.exports = async (req, res) => {
     return;
   }
 
+  if (isQaRun(req)) res.setHeader("X-QA-Model", `${MODEL} ${EFFORT}`);
   if (!isQaRun(req) && isRateLimited(getClientIp(req))) {
     res.status(429).json({ error: "Too many requests — please wait a bit and try again." });
     return;
