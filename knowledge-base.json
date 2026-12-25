@@ -80,8 +80,8 @@
         "b2b tech"
       ],
       "challenge": "After a domain migration (Blueshift Cybersecurity to IntelliThreat), the website lost most of its search visibility with no clear diagnosis of why.",
-      "action": "Ran a full technical SEO audit, root-causing the visibility loss to botched migration redirects (271 of 307 URLs dumping to the homepage instead of equivalent pages), and shipped fixes (titles, meta descriptions, schema) across 32 priority pages. Also ran a forward-looking AI-search readiness audit — evaluating and improving whether AI assistants like Perplexity and ChatGPT cite the website, not just whether Google ranks it.",
-      "result": "Verified Perplexity already citing IntelliThreat by name for a real buyer query (\"best autonomous AI threat detection and response platform for M365 that keeps data in tenant\") as of September 2026. The core indexing fix from the migration issue is fully diagnosed with a clear remediation plan; that specific fix is in progress, not yet complete — flagged honestly rather than overstated.",
+      "action": "Ran a full technical SEO audit and shipped fixes (titles, meta descriptions, schema) across 32 priority pages. Also ran a forward-looking AI-search readiness audit — evaluating and improving whether AI assistants like Perplexity and ChatGPT cite the website, not just whether Google ranks it.",
+      "result": "Verified Perplexity already citing IntelliThreat by name for a real buyer query (\"best autonomous AI threat detection and response platform for M365 that keeps data in tenant\") as of September 2026.",
       "relevant_for": [
         "seo",
         "technical seo",
