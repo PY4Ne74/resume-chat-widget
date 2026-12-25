@@ -21,6 +21,18 @@ const RATE_LIMIT_MAX_REQUESTS = 15;
 // if it ever needs to be airtight.
 const rateLimitStore = new Map();
 
+// TEST BRANCH ONLY, never merge: lets one QA run past the per-visitor limit on
+// preview deployments. Production and every other caller keep the normal limit.
+const QA_KEY_SHA256 = "477ab24ef0362f60bca325dbf39de5a92da1c42381109d9908721979d3a23b87";
+function isQaRun(req) {
+  const key = req.headers["x-qa-key"];
+  return (
+    process.env.VERCEL_ENV === "preview" &&
+    typeof key === "string" &&
+    require("crypto").createHash("sha256").update(key).digest("hex") === QA_KEY_SHA256
+  );
+}
+
 function isRateLimited(ip) {
   const now = Date.now();
   const recent = (rateLimitStore.get(ip) || []).filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
@@ -221,7 +233,7 @@ module.exports = async (req, res) => {
     return;
   }
 
-  if (isRateLimited(getClientIp(req))) {
+  if (!isQaRun(req) && isRateLimited(getClientIp(req))) {
     res.status(429).json({ error: "Too many requests — please wait a bit and try again." });
     return;
   }
