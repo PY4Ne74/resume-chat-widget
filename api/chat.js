@@ -1,6 +1,6 @@
 const knowledgeBase = require("../knowledge-base.json");
 const { startConversation, logExchange } = require("../lib/kv.js");
-const { sendNewChatAlert } = require("../lib/alert.js");
+const { sendNewChatAlert, sendChatDownAlert } = require("../lib/alert.js");
 
 const ANTHROPIC_API_URL = "https://api.anthropic.com/v1/messages";
 const MODEL = process.env.ANTHROPIC_MODEL || "claude-sonnet-5-6";
@@ -353,6 +353,7 @@ module.exports = async (req, res) => {
     if (!response.ok) {
       const errText = await response.text();
       console.error("Anthropic API error:", response.status, errText);
+      await sendChatDownAlert({ status: response.status, detail: errText });
       // Surface enough to diagnose from a single curl without digging through
       // Vercel logs — status plus Anthropic's own error *type* (e.g.
       // authentication_error, invalid_request_error, rate_limit_error). The
