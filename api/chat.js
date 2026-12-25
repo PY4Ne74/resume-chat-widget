@@ -1,5 +1,6 @@
 const knowledgeBase = require("../knowledge-base.json");
 const { startConversation, logExchange } = require("../lib/kv.js");
+const { sendNewChatAlert } = require("../lib/alert.js");
 
 const ANTHROPIC_API_URL = "https://api.anthropic.com/v1/messages";
 const MODEL = process.env.ANTHROPIC_MODEL || "claude-sonnet-5-6";
@@ -273,6 +274,13 @@ module.exports = async (req, res) => {
       )
     : [];
 
+  // Runs alongside the reply so the visitor never waits on it, and is awaited
+  // just before each res.end() for the same reason the log write is.
+  const alertSent =
+    !validIncomingId && fullValidHistory.length === 0
+      ? sendNewChatAlert({ conversationId, message: message.trim() })
+      : null;
+
   // True total conversation length, not the trimmed window below — a long
   // conversation shouldn't be able to dodge the cap just because older
   // history gets trimmed from what's actually sent to Claude.
@@ -288,6 +296,7 @@ module.exports = async (req, res) => {
     // function once res.end() is called, killing any async work still
     // in flight after it (this silently dropped the log entry when tested).
     await logExchange(conversationId, message.trim(), reply, { type: "conversation-limit" });
+    await alertSent;
     res.end();
     return;
   }
@@ -310,6 +319,7 @@ module.exports = async (req, res) => {
     res.setHeader("Cache-Control", "no-cache, no-transform");
     res.write(reply);
     await logExchange(conversationId, message.trim(), reply, { type: "business-url" });
+    await alertSent;
     res.end();
     return;
   }
@@ -459,6 +469,7 @@ module.exports = async (req, res) => {
         ? "job-posting-url"
         : "normal",
     });
+    await alertSent;
     res.end();
   } catch (err) {
     console.error("Chat handler error:", err);
