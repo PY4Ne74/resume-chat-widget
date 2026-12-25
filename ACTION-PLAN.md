@@ -7,7 +7,7 @@ _Last updated: 2026-09-16_
 Live and working end-to-end. Two live endpoints on the same Vercel project:
 - **Chat API**: `https://resume-chat-widget.vercel.app/api/chat`
 - **Conversation dashboard**: `https://resume-chat-widget.vercel.app/dashboard.html` (password in
-  Vercel env var `DASHBOARD_PASSWORD`, currently `h3eAYKfl1vLDLV68kUeNHA`)
+  Vercel env var `DASHBOARD_PASSWORD`)
 
 The widget (`widget/chat-widget.html`) is ready to paste into an Elementor HTML widget once the
 one remaining placeholder below is filled in. This has been an extremely deep multi-session
