@@ -5,93 +5,115 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Control Room — Robert Lamb resume site</title>
 <style>
+  /* One fixed look: black on top, light gray body, white cards, purple for what you press or need to notice. */
   :root {
-    --bg-1:#090C13; --bg-2:#0E121C; --text:#F5F7FA; --text-dim:#A0ACBE;
-    --teal:#5EEAD4; --hairline:#1A2030; --on-teal:#090C13; --red:#EF6461;
+    color-scheme: light;
+    --black:#000; --on-black:#F5F4FA; --on-black-dim:#A9A6B8; --purple-on-black:#8F6BFF;
+    --body:#E9E7EE; --card:#FFF; --text:#15131C; --text-dim:#5D596B; --purple:#6440D8; --purple-dark:#5330C4;
+    --edge:#CDC9D8; --hairline:#E9E7EE; --red:#B81F2B;
   }
   * { box-sizing: border-box; }
   body {
-    margin: 0; min-height: 100vh; padding: 24px;
-    background: linear-gradient(160deg, var(--bg-1) 0%, var(--bg-2) 60%, var(--bg-1) 100%);
+    margin: 0; min-height: 100vh; background: var(--body);
     color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   }
-  h1 { font-size: 1.3rem; margin: 0 0 4px; }
-  .sub { color: var(--text-dim); font-size: 0.85rem; margin: 0 0 20px; }
-  .login-box, .app { max-width: 900px; margin: 0 auto; }
-  .login-box { max-width: 360px; margin-top: 80px; text-align: center; }
+  h1 { font-size: 1.05rem; margin: 0; }
+  .top { background: var(--black); color: var(--on-black); padding: 24px 24px 26px; }
+  .top h1 { font-size: 0.82rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; }
+  .top .sub { color: var(--on-black-dim); margin: 8px 0 0; }
+  .inner { max-width: 900px; margin: 0 auto; }
+  .main { padding: 16px 24px 32px; }
+  .card { background: var(--card); border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; }
+  .sub { color: var(--text-dim); font-size: 0.85rem; line-height: 1.5; margin: 0; }
+  .login-box .inner { max-width: 360px; }
+  .login-box .top { padding-top: 64px; text-align: center; }
+  #loginError { color: var(--red); }
+  #loginError:not(:empty) { margin-top: 12px; }
   input[type="password"] {
-    width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--hairline);
-    background: rgba(245,247,250,0.04); color: var(--text); font-size: 1rem; margin-bottom: 10px;
+    width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--edge);
+    background: var(--card); color: var(--text); font-size: 1rem; margin-bottom: 10px;
   }
   button {
-    background: var(--teal); color: var(--on-teal); border: none; border-radius: 10px;
+    background: var(--purple); color: #FFF; border: 1px solid var(--purple); border-radius: 10px;
     padding: 11px 18px; font-size: 0.95rem; font-weight: 600; cursor: pointer; width: 100%;
   }
-  button.secondary { background: transparent; color: var(--teal); border: 1px solid rgba(94,234,212,0.4); width: auto; padding: 6px 14px; font-size: 0.82rem; }
+  button:hover { background: var(--purple-dark); border-color: var(--purple-dark); }
+  button.secondary { background: var(--card); color: var(--purple); border-color: var(--edge); width: auto; padding: 6px 14px; font-size: 0.82rem; }
+  button.secondary:hover { background: var(--card); border-color: var(--purple); }
+  button:focus-visible, input[type="password"]:focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; }
 
-  .status-card {
-    border: 1px solid var(--hairline); border-radius: 16px; padding: 20px;
-    background: linear-gradient(150deg, rgba(245,247,250,0.04), rgba(245,247,250,0.01));
-    display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px;
-  }
-  .status-left { display: flex; align-items: center; gap: 12px; }
-  .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--text-dim); flex-shrink: 0; }
-  .dot.on { background: var(--teal); box-shadow: 0 0 10px rgba(94,234,212,0.7); }
-  .status-title { font-weight: 700; font-size: 1.05rem; }
-  .status-sub { color: var(--text-dim); font-size: 0.8rem; margin-top: 2px; }
+  .status-card { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 26px; }
+  .status-left { display: flex; align-items: center; gap: 14px; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; background: #5D596B; flex-shrink: 0; }
+  .dot.on { background: var(--purple-on-black); box-shadow: 0 0 12px rgba(143,107,255,0.8); }
+  .status-title { font-weight: 600; font-size: 1.7rem; letter-spacing: -0.02em; line-height: 1.2; }
+  .status-sub { color: var(--on-black-dim); font-size: 0.85rem; margin-top: 2px; }
 
   .toggle { position: relative; width: 52px; height: 30px; flex-shrink: 0; }
   .toggle input { opacity: 0; width: 0; height: 0; }
   .toggle-track {
-    position: absolute; inset: 0; background: rgba(245,247,250,0.12); border-radius: 999px;
+    position: absolute; inset: 0; background: #4B4958; border-radius: 999px;
     cursor: pointer; transition: background 0.15s;
   }
   .toggle-track:before {
     content: ""; position: absolute; width: 24px; height: 24px; left: 3px; top: 3px;
-    background: var(--text); border-radius: 50%; transition: transform 0.15s;
+    background: #FFF; border-radius: 50%; transition: transform 0.15s;
   }
-  .toggle input:checked + .toggle-track { background: var(--teal); }
-  .toggle input:checked + .toggle-track:before { transform: translateX(22px); background: var(--on-teal); }
+  .toggle input:checked + .toggle-track { background: var(--purple-on-black); }
+  .toggle input:checked + .toggle-track:before { transform: translateX(22px); }
+  .toggle input:focus-visible + .toggle-track { outline: 2px solid var(--on-black); outline-offset: 3px; }
 
   .notif-banner {
-    display: none; border: 1px solid rgba(94,234,212,0.5); border-radius: 16px; padding: 18px 20px;
-    background: linear-gradient(150deg, rgba(94,234,212,0.14), rgba(94,234,212,0.03));
-    margin-bottom: 20px; animation: pulse 1.4s ease-in-out infinite;
+    display: none; border: 2px solid var(--purple); border-radius: 12px; padding: 16px 18px;
+    background: var(--card); margin-bottom: 16px; animation: pulse 1.4s ease-in-out infinite;
   }
   .notif-banner.show { display: block; }
-  @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 rgba(94,234,212,0); } 50% { box-shadow: 0 0 24px rgba(94,234,212,0.35); } }
+  @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 rgba(100,64,216,0); } 50% { box-shadow: 0 0 24px rgba(100,64,216,0.45); } }
   .notif-title { font-weight: 700; font-size: 1.1rem; margin-bottom: 4px; }
-  .notif-sub { color: var(--text-dim); font-size: 0.85rem; margin-bottom: 14px; }
+  .notif-sub { color: var(--text-dim); font-size: 0.85rem; margin-bottom: 14px; overflow-wrap: anywhere; }
   .notif-actions { display: flex; gap: 10px; }
   .notif-actions button { width: auto; padding: 10px 18px; }
-  .notif-actions button.secondary { background: transparent; }
 
-  .toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-  .log-list { display: flex; flex-direction: column; gap: 8px; }
+  .toolbar { display: flex; align-items: center; justify-content: space-between; margin: 24px 0 10px; }
+  .log-list { background: var(--card); border-radius: 12px; padding: 4px 18px; }
   .log-row {
-    border: 1px solid var(--hairline); border-radius: 12px; padding: 10px 14px;
-    display: flex; align-items: center; justify-content: space-between; font-size: 0.85rem;
+    border-top: 1px solid var(--hairline); padding: 12px 0;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 0.85rem;
   }
-  .log-row .page { color: var(--text-dim); }
+  .log-row:first-child { border-top: 0; }
+  .log-row .page { color: var(--text-dim); overflow-wrap: anywhere; }
   .log-row .time { color: var(--text-dim); font-size: 0.75rem; white-space: nowrap; }
-  .badge { font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.04em; }
-  .badge.hit { background: rgba(94,234,212,0.15); color: var(--teal); }
-  .badge.miss { background: rgba(239,100,97,0.15); color: var(--red); }
-  .empty { color: var(--text-dim); text-align: center; padding: 40px 0; }
-  .perm-hint { color: var(--text-dim); font-size: 0.78rem; margin-top: 10px; }
+  .badge { display: inline-block; font-size: 0.68rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .badge.hit { background: #ECE6FB; color: #5330C4; }
+  .badge.miss { background: #FBE9EA; color: var(--red); }
+  .empty { color: var(--text-dim); text-align: center; padding: 36px 0; }
+  .perm-hint { color: var(--text-dim); font-size: 0.8rem; line-height: 1.5; margin: 12px 0 0; }
+  .perm-hint:empty { display: none; }
+  @media (max-width: 480px) {
+    .top { padding-left: 16px; padding-right: 16px; }
+    .main { padding-left: 12px; padding-right: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .notif-banner { animation: none; } }
 </style>
 </head>
 <body>
 
 <div id="loginBox" class="login-box">
-  <h1>Control Room</h1>
-  <p class="sub">Enter the dashboard password</p>
-  <input type="password" id="passwordInput" placeholder="Password" />
-  <button id="loginBtn">Enter</button>
-  <p class="sub" id="loginError" style="color:#EF6461;"></p>
+  <div class="top"><div class="inner">
+    <h1>Control Room</h1>
+    <p class="sub">Enter the dashboard password</p>
+  </div></div>
+  <div class="main"><div class="inner">
+    <div class="card">
+      <input type="password" id="passwordInput" placeholder="Password" />
+      <button id="loginBtn">Enter</button>
+      <p class="sub" id="loginError"></p>
+    </div>
+  </div></div>
 </div>
 
 <div id="app" class="app" style="display:none;">
+  <div class="top"><div class="inner">
   <h1>Control Room</h1>
   <p class="sub">Keep this tab open while you're at your computer and willing to take a live call.</p>
 
@@ -108,9 +130,14 @@
       <span class="toggle-track"></span>
     </label>
   </div>
-  <button class="secondary" id="joinRoomBtn" style="width:auto; padding:9px 16px; margin-bottom:4px;">Join your Meet room</button>
+  </div></div>
+
+  <div class="main"><div class="inner">
+  <div class="card">
+  <button class="secondary" id="joinRoomBtn" style="width:auto; padding:9px 16px;">Join your Meet room</button>
   <p class="perm-hint">Important: flipping the toggle on only tells visitors you're available — it doesn't put you in the call. Click "Join your Meet room" too and leave that tab open (mic/camera off is fine) so nobody lands in an empty-looking meeting.</p>
   <p class="perm-hint" id="permHint"></p>
+  </div>
 
   <div class="notif-banner" id="notifBanner">
     <div class="notif-title">Someone wants to talk right now</div>
@@ -122,10 +149,11 @@
   </div>
 
   <div class="toolbar">
-    <h1 style="font-size:1.05rem;">Recent activity</h1>
+    <h1>Recent activity</h1>
     <button class="secondary" id="refreshBtn">Refresh</button>
   </div>
   <div id="logList" class="log-list"></div>
+  </div></div>
 </div>
 
 <script>
