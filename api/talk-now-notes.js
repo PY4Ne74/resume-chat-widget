@@ -5,7 +5,7 @@ const { kvConfigured, listNotedTalkNowPings, saveTalkNowNote, deleteTalkNowPing 
 // These hold people's names and email addresses, so all three need the
 // dashboard password. It is accepted in the Authorization header only
 // (never in the URL), and no cross-origin access is offered.
-const LIMITS = { name: 120, email: 200, company: 160, recording: 1000, notes: 4000 };
+const LIMITS = { name: 120, email: 200, company: 160, website: 300, recording: 1000, notes: 4000 };
 const STATUSES = ["", "no_follow_up", "follow_up"];
 
 function isAuthorized(req) {
@@ -19,6 +19,17 @@ function httpsLink(value) {
   try {
     const url = new URL(value);
     return url.protocol === "https:" && !url.username && !url.password ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+// The full address of a website typed with or without https://, or null.
+function websiteLink(value) {
+  try {
+    const url = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(value) ? value : `https://${value}`);
+    const ok = /^https?:$/.test(url.protocol) && !url.username && !url.password && /^[^.].*\.[^.]{2,}$/.test(url.hostname);
+    return ok ? url.href : null;
   } catch {
     return null;
   }
@@ -77,6 +88,13 @@ module.exports = async (req, res) => {
         return;
       }
       note[field] = value;
+    }
+    if (note.website) {
+      note.website = websiteLink(note.website);
+      if (!note.website) {
+        res.status(400).json({ error: "The website should look like example.com" });
+        return;
+      }
     }
     if (note.recording) {
       note.recording = httpsLink(note.recording);

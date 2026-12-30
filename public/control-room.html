@@ -107,13 +107,20 @@
   .note-form { background: var(--body); border-radius: 10px; padding: 14px; margin: 1px 18px 15px; border: 1px solid var(--edge); }
   .note-from { color: var(--text-dim); font-size: 0.78rem; margin-bottom: 12px; overflow-wrap: anywhere; }
   .note-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .note-grid label { display: block; color: var(--text-dim); font-size: 0.78rem; font-weight: 600; }
+  .note-grid .field, .note-grid label { display: block; min-width: 0; color: var(--text-dim); font-size: 0.78rem; font-weight: 600; }
   .note-grid .wide { grid-column: 1 / -1; }
   .note-grid input, .note-grid select, .note-grid textarea {
     display: block; width: 100%; margin-top: 5px; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--edge);
     background: var(--card); color: var(--text); font: inherit; font-size: 1rem; font-weight: 400;
   }
-  .note-grid select { height: 42px; }
+  .note-grid select, .note-grid input { height: 42px; }
+  /* A saved email or recording link shows as a link in the same box, with Edit beside it. */
+  .link-box { display: flex; align-items: center; height: 42px; margin-top: 5px; border-radius: 8px; border: 1px solid var(--edge); background: var(--card); overflow: hidden; }
+  .link-box a { flex: 0 1 auto; min-width: 0; padding: 9px 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--purple); font-size: 1rem; font-weight: 400; text-underline-offset: 3px; }
+  .link-box a:hover { color: var(--purple-dark); }
+  .link-box button { flex: none; width: auto; margin-left: auto; align-self: stretch; padding: 0 14px; border: 0; border-left: 1px solid var(--edge); border-radius: 0; background: none; color: var(--text-dim); font-size: 0.78rem; font-weight: 600; }
+  .link-box button:hover { background: var(--stripe); color: var(--text); }
+  .link-box :focus-visible { outline-offset: -3px; }
   .note-grid textarea { min-height: 92px; resize: vertical; }
   .note-grid :focus-visible { outline: 2px solid var(--purple); outline-offset: 1px; }
   .note-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
@@ -369,13 +376,15 @@
   // only touched when its data changes. That way an open notes form keeps what
   // is typed in it. Everything shown is set as text, never as HTML.
   var STATUS_LABELS = { follow_up: "Follow up needed", no_follow_up: "No follow up needed" };
-  var FIELDS = ["name", "email", "company", "status", "recording", "notes"];
+  var FIELDS = ["name", "email", "company", "website", "status", "recording", "notes"];
   var LINK_ERROR = "The recording link has to start with https://";
+  var SITE_ERROR = "The website should look like example.com";
   var recent = [];      // newest clicks, from the poll
   var noted = {};       // every entry with a saved note, by id, however old
   var items = {};       // what is on the page, by id
   var requestCount = 0; // a poll that started before a save finished is ignored
   var ignoreBefore = 0;
+  var openingMail = false; // some browsers count a mailto link as leaving the page
 
   function el(tag, className, text) {
     var node = document.createElement(tag);
@@ -479,6 +488,63 @@
     form.inputs[name] = input;
   }
 
+  // The email address as a mailto link, or "" if it isn't one plain address.
+  function mailLink(value) {
+    return /^[^\s@<>(),;:"\\[\]]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/i.test(value) ? "mailto:" + encodeURIComponent(value).replace("%40", "@") : "";
+  }
+
+  // The full address of a website typed with or without https://, or "".
+  function siteLink(value) {
+    try {
+      var url = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(value) ? value : "https://" + value);
+      var ok = /^https?:$/.test(url.protocol) && !url.username && !url.password && /^[^.].*\.[^.]{2,}$/.test(url.hostname);
+      return ok ? url.href : "";
+    } catch (e) { return ""; }
+  }
+
+  // What each kind of link field turns its text into, or "" for no link.
+  var TO_LINK = { email: mailLink, website: siteLink, recording: httpsLink };
+
+  // A box to type in that turns into a link once it holds a working one.
+  // Edit, or the field's name, turns it back into a box.
+  function addLinkField(grid, form, item, name, label, input, wide) {
+    var wrap = el("div", wide ? "field wide" : "field");
+    var caption = el("label", "", label);
+    input.id = "note-" + item.id + "-" + name;
+    input.name = name;
+    input.autocomplete = "off";
+    caption.htmlFor = input.id;
+    var box = el("div", "link-box");
+    var link = el("a");
+    var edit = el("button", "", "Edit");
+    edit.type = "button";
+    edit.setAttribute("aria-label", "Edit " + label.toLowerCase());
+    if (name !== "email") { link.target = "_blank"; link.rel = "noopener noreferrer"; }
+    else link.addEventListener("click", function () { openingMail = true; setTimeout(function () { openingMail = false; }, 1000); });
+    box.appendChild(link);
+    box.appendChild(edit);
+    wrap.appendChild(caption);
+    wrap.appendChild(input);
+    wrap.appendChild(box);
+    grid.appendChild(wrap);
+    form.inputs[name] = input;
+
+    function show() {
+      var typed = input.value.trim();
+      var href = TO_LINK[name](typed);
+      var asLink = !!href && document.activeElement !== input;
+      if (href) { link.href = href; link.textContent = name === "website" ? typed.replace(/^https?:\/\//i, "").replace(/\/$/, "") : typed; }
+      else link.removeAttribute("href");
+      input.hidden = asLink;
+      box.hidden = !asLink;
+    }
+    function startEdit() { input.hidden = false; box.hidden = true; input.focus(); }
+    edit.addEventListener("click", startEdit);
+    caption.addEventListener("click", function (e) { e.preventDefault(); startEdit(); });
+    input.addEventListener("blur", function () { setTimeout(show, 0); });
+    form.showLinks.push(show);
+  }
+
   function textInput(type, max) {
     var input = el("input");
     input.type = type;
@@ -487,12 +553,15 @@
   }
 
   function createForm(item) {
-    var form = { root: el("form", "note-form"), inputs: {}, saving: false };
+    var form = { root: el("form", "note-form"), inputs: {}, showLinks: [], saving: false };
     form.root.noValidate = true;
     var grid = el("div", "note-grid");
     addField(grid, form, "name", "Name", textInput("text", 120));
-    addField(grid, form, "email", "Email address", textInput("email", 200));
+    addLinkField(grid, form, item, "email", "Email address", textInput("email", 200));
     addField(grid, form, "company", "Company name", textInput("text", 160));
+    var site = textInput("url", 300);
+    site.placeholder = "example.com";
+    addLinkField(grid, form, item, "website", "Company website", site);
     var select = el("select");
     [["", "Choose a status"], ["no_follow_up", STATUS_LABELS.no_follow_up], ["follow_up", STATUS_LABELS.follow_up]].forEach(function (o) {
       var option = el("option", "", o[1]);
@@ -502,7 +571,7 @@
     addField(grid, form, "status", "Status", select);
     var link = textInput("url", 1000);
     link.placeholder = "https://";
-    addField(grid, form, "recording", "Recording link", link, true);
+    addLinkField(grid, form, item, "recording", "Recording link", link);
     var area = el("textarea");
     area.maxLength = 4000;
     addField(grid, form, "notes", "Notes", area, true);
@@ -581,6 +650,7 @@
   function fillForm(item) {
     FIELDS.forEach(function (f) { item.form.inputs[f].value = (item.note && item.note[f]) || ""; });
     item.form.message.textContent = "";
+    item.form.showLinks.forEach(function (show) { show(); });
   }
 
   function isDirty(item) {
@@ -606,6 +676,11 @@
     if (sent.recording.trim() && !httpsLink(sent.recording.trim())) {
       form.message.textContent = LINK_ERROR;
       form.inputs.recording.focus();
+      return;
+    }
+    if (sent.website.trim() && !siteLink(sent.website.trim())) {
+      form.message.textContent = SITE_ERROR;
+      form.inputs.website.focus();
       return;
     }
     form.saving = true;
@@ -680,7 +755,7 @@
   }
 
   window.addEventListener("beforeunload", function (e) {
-    if (Object.keys(items).some(function (id) { return isDirty(items[id]); })) e.preventDefault();
+    if (!openingMail && Object.keys(items).some(function (id) { return isDirty(items[id]); })) e.preventDefault();
   });
 
   function poll() {
