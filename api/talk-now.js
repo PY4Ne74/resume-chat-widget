@@ -1,7 +1,8 @@
-const { kvConfigured, getAvailability, recordTalkNowPing } = require("../lib/kv.js");
+const { kvConfigured, getAvailability, recordTalkNowPing, switchOffForCall } = require("../lib/kv.js");
 const { alertClick } = require("../lib/phone-alerts.js");
 const { hubspotOn } = require("../lib/hubspot.js");
 const { VISITOR, visitorClicked } = require("../lib/known-visitors.js");
+const { SITE_ORIGINS } = require("../lib/site-stats.js");
 
 const MAX_PAGE_LENGTH = 300;
 const RATE_LIMIT_WINDOW_MS = 60 * 1000;
@@ -35,6 +36,13 @@ function setCors(res) {
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
 }
 
+// Only a click from the website counts, so nothing else can switch Rob off.
+// Tried twice, because without it the button would stay up.
+async function hideButton(req, available) {
+  if (!available || !SITE_ORIGINS.includes(req.headers.origin) || process.env.VERCEL_ENV === "preview") return;
+  await switchOffForCall().catch(switchOffForCall).catch((err) => console.error("talk-now could not hide the button:", err.name));
+}
+
 module.exports = async (req, res) => {
   setCors(res);
 
@@ -58,22 +66,27 @@ module.exports = async (req, res) => {
   const safePage = typeof page === "string" ? page.slice(0, MAX_PAGE_LENGTH) : null;
 
   let available = false;
+  let duringCall = false;
   try {
     if (kvConfigured()) {
-      available = Boolean((await getAvailability()).available);
+      const status = await getAvailability();
+      available = Boolean(status.available);
+      duringCall = !available && Boolean(status.call);
     }
   } catch (err) {
     console.error("talk-now availability check failed:", err);
   }
 
   // Record the click regardless of availability — Rob still wants to see a
-  // missed attempt in the control room. The website opens the Meet before it
+  // missed attempt in the control room. One during a call is no missed
+  // attempt: that visitor is on the way into the same room. The website opens the Meet before it
   // sends this request and doesn't wait for the answer, so finishing both
   // first costs the visitor nothing, and Vercel may stop work left for after
   // the answer. Neither one throws, and the alert has its own time limit.
   const [ping] = await Promise.all([
-    recordTalkNowPing({ page: safePage, wasAvailable: available, ip }),
+    recordTalkNowPing({ page: safePage, wasAvailable: available || duringCall, ...(duringCall ? { duringCall } : {}), ip }),
     alertClick({ headers: req.headers, page: safePage }),
+    hideButton(req, available),
   ]);
 
   // A visitor HubSpot already knows gets the click on their contact too. Last,

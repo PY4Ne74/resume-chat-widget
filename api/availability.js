@@ -35,10 +35,15 @@ module.exports = async (req, res) => {
     }
     try {
       // Counted alongside the read, for the control room's website numbers.
-      const [status] = await Promise.all([getAvailability(), countVisit(req)]);
-      res.status(200).json(status);
+      const [{ available, updatedAt, call }] = await Promise.all([getAvailability(), countVisit(req)]);
+      res.status(200).json({ available, updatedAt, ...(isAuthorized(req) ? { call: call || null } : {}) });
     } catch (err) {
       console.error("availability GET error:", err);
+      // The control room keeps what it shows rather than saying Away.
+      if (isAuthorized(req)) {
+        res.status(500).json({ error: "Something went wrong" });
+        return;
+      }
       res.status(200).json({ available: false, updatedAt: null });
     }
     return;

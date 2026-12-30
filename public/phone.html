@@ -161,6 +161,7 @@
     if (fresh) $("nowText").textContent = ago(age) + (last.page ? ", from " + last.page + "." : ".");
     $("onText").textContent = status.available
       ? "You're set to available, so visitors can see the button."
+      : status.onCall ? "The button is off because someone clicked Join. It stays off until you turn it on in the control room."
       : "You're set to away, so visitors don't see the button. Turn it on in the control room.";
     $("lastText").textContent = last && !fresh ? "Last click: " + day(last.timestamp) + "." : "";
     show(fresh ? ["now", "on", "links"] : ["on", "links"]);

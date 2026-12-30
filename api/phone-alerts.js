@@ -16,11 +16,12 @@ function isAuthorized(req) {
 
 async function statusFor(phone) {
   if (!phone) return { on: false };
-  const [{ available }, pings] = await Promise.all([getAvailability(), listTalkNowPings(1)]);
+  const [{ available, call }, pings] = await Promise.all([getAvailability(), listTalkNowPings(1)]);
   const last = pings[0];
   return {
     on: true,
     available: Boolean(available),
+    onCall: !available && Boolean(call),
     last: last ? { page: pageName(last.page), timestamp: last.timestamp } : null,
   };
 }
