@@ -1,4 +1,5 @@
 const { kvConfigured, getAvailability, setAvailability } = require("../lib/kv.js");
+const { countVisit } = require("../lib/site-stats.js");
 
 function isAuthorized(req) {
   const expected = process.env.DASHBOARD_PASSWORD;
@@ -33,7 +34,8 @@ module.exports = async (req, res) => {
       return;
     }
     try {
-      const status = await getAvailability();
+      // Counted alongside the read, for the control room's website numbers.
+      const [status] = await Promise.all([getAvailability(), countVisit(req)]);
       res.status(200).json(status);
     } catch (err) {
       console.error("availability GET error:", err);

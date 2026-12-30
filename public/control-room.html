@@ -86,6 +86,7 @@
   .stats dd.none { color: var(--text-dim); font-size: 0.85rem; font-weight: 400; letter-spacing: 0; line-height: 2.4; }
   .outs { display: flex; }
   .toolbar .out + .out { margin-left: 8px; }
+  .stats dd.note { margin-top: 2px; color: var(--text-dim); font-size: 0.78rem; font-weight: 400; letter-spacing: 0; line-height: 1.35; }
   .toolbar .out { flex-shrink: 0; color: var(--purple); background: var(--card); border: 1px solid var(--edge); border-radius: 10px; padding: 6px 14px; font-size: 0.82rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
   .toolbar .out:hover { border-color: var(--purple); }
   .toolbar .out:focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; }
@@ -246,7 +247,7 @@
   </div>
   <dl class="stats" id="stats">
     <div><dt>On the site now</dt><dd class="none" data-stat="now">Not available</dd></div>
-    <div><dt>Visitors today</dt><dd class="none" data-stat="visitors">Not available</dd></div>
+    <div><dt>Visitors today</dt><dd class="none" data-stat="visitors">Not available</dd><dd class="note" id="compare"></dd></div>
     <div><dt>Talk now, answered</dt><dd class="none" data-stat="answered">Not available</dd></div>
     <div><dt>AI chats started</dt><dd class="none" data-stat="chats">Not available</dd></div>
   </dl>
@@ -819,12 +820,17 @@
 
   // A number that couldn't be read says so. It never shows as zero.
   function showStats(stats) {
-    [].forEach.call(document.querySelectorAll("#stats dd"), function (dd) {
+    [].forEach.call(document.querySelectorAll("#stats [data-stat]"), function (dd) {
       var n = stats ? stats[dd.getAttribute("data-stat")] : null;
       var known = typeof n === "number" && isFinite(n);
       dd.textContent = known ? n.toLocaleString("en-US") : "Not available";
       dd.classList.toggle("none", !known);
     });
+    var note = "";
+    if (stats && stats.since === "today") note = "Counting started today";
+    else if (stats && stats.since === "yesterday") note = "First comparison tomorrow";
+    else if (stats && typeof stats.yesterday === "number") note = stats.yesterday.toLocaleString("en-US") + " by this time yesterday";
+    document.getElementById("compare").textContent = note;
   }
 
   function loadStats() {
@@ -851,7 +857,7 @@
     pollTimer = setInterval(poll, 1500);
     loadStats();
     clearInterval(statsTimer);
-    statsTimer = setInterval(loadStats, 30000);
+    statsTimer = setInterval(loadStats, 60000);
   }
 
   function showLogin(message) {
@@ -868,7 +874,7 @@
     showApp();
   });
   passwordInput.addEventListener("keydown", function (e) { if (e.key === "Enter") loginBtn.click(); });
-  refreshBtn.addEventListener("click", function () { poll(); loadNoted(); });
+  refreshBtn.addEventListener("click", function () { poll(); loadNoted(); loadStats(); });
 
   if (password) showApp();
 })();
