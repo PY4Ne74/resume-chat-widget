@@ -11,7 +11,7 @@
     --black:#000; --on-black:#F5F4FA; --on-black-dim:#A9A6B8; --purple-on-black:#8F6BFF;
     --body:#E9E7EE; --card:#FFF; --text:#15131C; --text-dim:#5D596B; --purple:#6440D8; --purple-dark:#5330C4;
     --edge:#CDC9D8; --stripe:#F4F2F8; --hover:#ECE9F3; --red:#B81F2B;
-    --orange:#FF8A1F; --dark-stripe:#1A1822; --dark-edge:#3A3647;
+    --orange:#FF8A1F; --dark:#24212F; --dark-raised:#2D2A3A; --dark-line:#3A3648; --dark-dim:#B3AFC2; --dark-soft:#D9D6E4;
   }
   * { box-sizing: border-box; }
   body {
@@ -80,45 +80,65 @@
   .notif-actions { display: flex; gap: 10px; }
   .notif-actions button { width: auto; padding: 10px 18px; }
 
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--body); border-radius: 12px; overflow: hidden; margin: 0 0 20px; }
-  .stats div { background: var(--card); padding: 14px 18px 15px; }
-  .stats dt { color: var(--text-dim); font-size: 0.8rem; }
-  .stats dd { margin: 3px 0 0; font-size: 1.7rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
-  .stats dd.none { color: var(--text-dim); font-size: 0.85rem; font-weight: 400; letter-spacing: 0; line-height: 2.4; }
-  .outs { display: flex; }
-  /* "See all 12 chats" under the number. Open, the number and its list are one black area. */
-  .stats button { width: auto; margin: 0; padding: 0; background: none; border: 0; border-radius: 4px; color: var(--purple); font: inherit; font-weight: 600; letter-spacing: 0; }
-  .stats button:hover { background: none; text-decoration: underline; text-underline-offset: 3px; }
-  .stats.open { margin-bottom: 0; border-radius: 12px 12px 0 0; }
-  .stats div.dark { background: var(--black); }
-  .dark dt { color: var(--on-black-dim); } .dark dd[data-stat] { color: var(--on-black); } .dark button { color: var(--orange); }
-  .chats { background: var(--black); color: var(--on-black); border-radius: 0 0 12px 12px; margin: 0 0 20px; padding: 16px 0 14px; overflow: hidden; }
-  .chats[hidden], .chats [hidden] { display: none; }
-  .chats-head { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; padding: 0 18px; min-height: 26px; margin-bottom: 7px; }
-  .chats-head h2 { margin: 0; font-size: 0.95rem; }
-  .chats-head p { margin: 0; color: var(--on-black-dim); font-size: 0.8rem; }
-  .pager { display: flex; align-items: center; gap: 8px; margin-left: auto; white-space: nowrap; color: var(--on-black-dim); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
-  .chats .pager button { display: flex; align-items: center; justify-content: center; width: 26px; height: 24px; padding: 0; background: none; border: 1px solid var(--text-dim); border-radius: 7px; color: var(--orange); }
-  .chats .pager button:hover { border-color: var(--orange); }
-  .chats .pager button:disabled { color: var(--text-dim); border-color: var(--text-dim); cursor: default; }
+  /* The four numbers. The open one is a tab that runs into the panel with its list. */
+  .stats { --gap: 10px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); margin: 0 0 24px; }
+  .stat { position: relative; order: 1; margin: 0; padding: 14px 18px 15px; background: var(--card); border-radius: 14px; }
+  .stat dt { color: var(--text-dim); font-size: 0.8rem; }
+  .stat dd { margin: 3px 0 0; font-size: 1.7rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
+  .stat dd.none { color: var(--text-dim); font-size: 0.85rem; font-weight: 400; letter-spacing: 0; line-height: 2.4; }
+  .stat dd.note { margin-top: 2px; color: var(--text-dim); font-size: 0.78rem; font-weight: 400; letter-spacing: 0; line-height: 1.35; }
+  .stat button { width: auto; margin: 0; padding: 0; background: none; border: 0; border-radius: 4px; color: var(--purple); font: inherit; font-weight: 600; letter-spacing: 0; }
+  .stat button:hover { background: none; text-decoration: underline; text-underline-offset: 3px; }
+  .stat.open { background: var(--dark); border-radius: 14px 14px 0 0; margin-bottom: calc(-1px - var(--gap)); }
+  .stat.open::before { content: ""; position: absolute; inset: 0 0 auto; height: 16px; border-top: 3px solid var(--orange); border-radius: 14px 14px 0 0; pointer-events: none; }
+  .stat.open dt, .stat.open dd.note, .stat.open dd.none { color: var(--dark-dim); }
+  .stat.open dd, .stat.open button { color: var(--on-black); }
+  .stat.open .caret { color: var(--orange); }
+  .panel { position: relative; order: 3; grid-column: 1 / -1; min-width: 0; padding: 16px 22px 6px; background: var(--dark); color: var(--on-black); border-radius: 14px; box-shadow: 0 18px 28px -16px rgba(30,24,52,0.5); }
+  .panel[hidden], .panel [hidden] { display: none; }
+  /* The inside curves where the tab meets the panel. A tab at the edge has one, and the panel is square under it. */
+  .stat.open dt::before, .stat.open dt::after { content: ""; position: absolute; bottom: 0; width: var(--gap); height: var(--gap); pointer-events: none; }
+  .stat.open dt::before { right: 100%; background: radial-gradient(circle at 0 0, transparent calc(var(--gap) - 0.5px), var(--dark) var(--gap)); }
+  .stat.open dt::after { left: 100%; background: radial-gradient(circle at 100% 0, transparent calc(var(--gap) - 0.5px), var(--dark) var(--gap)); }
+  @media (min-width: 481px) {
+    .stat:nth-child(1) dt::before, .stat:nth-child(4) dt::after { display: none; }
+    .stats[data-open="1"] .panel { border-top-left-radius: 0; }
+    .stats[data-open="4"] .panel { border-top-right-radius: 0; }
+  }
+  /* In here orange means a name HubSpot knows, apart from the line on top and the carets. */
+  .panel-head { display: flex; align-items: center; gap: 4px 10px; min-height: 28px; margin-bottom: 10px; color: var(--dark-dim); font-size: 0.78rem; }
+  .panel-head h2 { margin: 0; color: var(--on-black); font-size: 0.97rem; font-weight: 600; }
+  .panel-head p { margin: 0; }
+  .panel .plain { margin: 0; padding: 14px 0; color: var(--dark-dim); font-size: 0.85rem; }
+  .panel-head + .plain { border-top: 1px solid var(--dark-line); }
+  .panel .caret { color: var(--orange); }
+  .panel :focus-visible { outline: 2px solid var(--on-black); outline-offset: 2px; border-radius: 4px; }
+  .pager { display: flex; align-items: center; gap: 6px; margin-left: auto; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pager span { margin-right: 4px; }
+  .pager button { flex: none; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; background: none; border: 1px solid #4A465C; border-radius: 50%; color: var(--orange); }
+  .pager button:hover { background: var(--dark-line); border-color: #4A465C; }
+  .pager button:disabled { background: none; color: #6B6680; cursor: default; }
+  .pager button:focus-visible { border-radius: 50%; }
   .pager svg { stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .chat:nth-child(even) { background: var(--dark-stripe); }
-  .chats .chat-row { display: flex; align-items: center; width: 100%; padding: 8px 18px; background: none; border: 0; border-radius: 0; color: var(--on-black); font: inherit; font-size: 0.88rem; font-weight: 400; text-align: left; }
-  @media (hover: hover) { .chats .chat-row:hover { background: #24212F; } }
-  .chat-row .time { flex: none; width: 122px; color: var(--on-black-dim); font-size: 0.75rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .chat { border-top: 1px solid var(--dark-line); }
+  .chat-line { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+  .chat-line .caret { flex: none; margin: 0 2px 0 0; }
+  .chat-line.open .caret { transform: none; }
+  .chat-row { flex: 1; min-width: 0; display: flex; align-items: center; padding: 11px 0; background: none; border: 0; border-radius: 4px; color: var(--on-black); font: inherit; font-size: 0.88rem; text-align: left; }
+  .chat-row:hover { background: none; }
+  .chat-row .time { flex: none; width: 122px; color: var(--dark-dim); font-size: 0.75rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .chat-row .first { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .chat-row .caret { flex: none; margin-left: 14px; color: var(--orange); }
-  /* A long chat scrolls inside its own box, so the page stays put. */
-  .chat-full { max-height: 330px; overflow-y: auto; margin: 2px 18px 10px; padding: 12px 16px 2px; background: var(--dark-stripe); border: 1px solid var(--dark-edge); border-radius: 10px; font-size: 0.85rem; line-height: 1.4; color-scheme: dark; }
-  .chat-full p { margin: 0 0 11px; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .chat-full b { font-size: 0.75rem; font-weight: 600; } .chat-full .visitor b { color: var(--orange); }
-  .chat-full time { margin-left: 7px; color: var(--on-black-dim); font-size: 0.75rem; }
-  .chat-full .chatbot p { color: #D6D3E0; }
-  .chats .plain { margin: 0; padding: 8px 18px; color: var(--on-black-dim); font-size: 0.85rem; } .chat-full .plain { padding: 0 0 10px; }
-  .dark button:focus-visible, .chats :focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
-  .chats .chat-row:focus-visible { outline-offset: -3px; }
+  .chat-line.open .first { font-weight: 600; }
+  @media (hover: hover) { .chat-line:hover .first { text-decoration: underline; text-decoration-color: #6B6680; text-underline-offset: 4px; } }
+  .chat-full { max-height: 340px; margin: 0 0 14px; padding: 14px 16px 2px; overflow-y: auto; background: var(--dark-raised); border-radius: 10px; font-size: 0.85rem; line-height: 1.5; scrollbar-color: #4A465C transparent; }
+  .chat-full .plain { padding: 0 0 12px; }
+  .message { display: grid; grid-template-columns: 106px minmax(0, 1fr); padding: 0 8px 13px 0; }
+  .message div { color: var(--dark-dim); font-size: 0.75rem; line-height: 1.7; }
+  .message b { margin-right: 7px; color: var(--dark-soft); font-size: 0.78rem; font-weight: 600; }
+  .message p { margin: 0; color: var(--dark-soft); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .message.visitor b, .message.visitor p { color: var(--on-black); }
+  .outs { display: flex; }
   .toolbar .out + .out { margin-left: 8px; }
-  .stats dd.note { margin-top: 2px; color: var(--text-dim); font-size: 0.78rem; font-weight: 400; letter-spacing: 0; line-height: 1.35; }
   .toolbar .out { flex-shrink: 0; color: var(--purple); background: var(--card); border: 1px solid var(--edge); border-radius: 10px; padding: 6px 14px; font-size: 0.82rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
   .toolbar .out img { width: 16px; height: 16px; margin-right: 8px; vertical-align: -3px; border-radius: 3px; }
   .toolbar .out:hover { border-color: var(--purple); }
@@ -190,14 +210,27 @@
   }
   @media (max-width: 480px) {
     .toolbar { flex-wrap: wrap; }
-    .chats-head p { order: 1; flex-basis: 100%; }
-    /* The date and the caret, then the question under them. */
-    .chats .chat-row { flex-wrap: wrap; justify-content: space-between; row-gap: 1px; }
-    .chat-row .first { order: 1; flex: 1 0 100%; }
     .outs { width: 100%; margin-top: 10px; }
     .toolbar .out { flex-grow: 1; padding: 8px 10px; text-align: center; }
-    .stats { grid-template-columns: 1fr 1fr; }
-    .stats div { padding-left: 14px; padding-right: 14px; }
+    /* Two and two. A list opens right under the row its number is in. */
+    .stats { --gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stat { padding-left: 14px; padding-right: 14px; }
+    .stat:nth-child(n+3) { order: 3; }
+    .stat:nth-child(odd) dt::before, .stat:nth-child(even) dt::after { display: none; }
+    .panel { order: 2; padding: 14px 16px 4px; }
+    .stats[data-open="3"] .panel, .stats[data-open="4"] .panel { order: 4; }
+    .stats[data-open="1"] .panel, .stats[data-open="3"] .panel { border-top-left-radius: 0; }
+    .stats[data-open="2"] .panel, .stats[data-open="4"] .panel { border-top-right-radius: 0; }
+    .panel-head { flex-wrap: wrap; }
+    .panel-head p { order: 1; flex-basis: 100%; }
+    /* The date, then the question under it. */
+    .chat-line { align-items: flex-start; }
+    .chat-line .caret { margin-top: 15px; }
+    .chat-row { display: block; padding: 9px 0 10px; }
+    .chat-row .time, .chat-row .first { display: block; }
+    .chat-row .first { margin-top: 3px; }
+    .chat-full { padding: 12px 12px 1px; }
+    .message { display: block; }
     .top { padding-left: 16px; padding-right: 16px; }
     .main { padding-left: 12px; padding-right: 12px; }
     /* Two lines: when, what happened and who, then the note and its buttons. */
@@ -281,14 +314,13 @@
       <a class="out" href="https://app.hubspot.com/contacts/51973217/objects/0-1/views/79864935/list" target="_blank" rel="noopener noreferrer"><img src="/icons/hubspot.png" alt="" width="16" height="16">Open HubSpot</a>
     </div>
   </div>
-  <dl class="stats" id="stats">
-    <div><dt>On the site now</dt><dd class="none" data-stat="now">Not available</dd></div>
-    <div><dt>Visitors today</dt><dd class="none" data-stat="visitors">Not available</dd><dd class="note" id="countNote"></dd></div>
-    <div><dt>Talk now, answered</dt><dd class="none" data-stat="answered">Not available</dd></div>
-    <div><dt>AI chats started</dt><dd class="none" data-stat="chats">Not available</dd><dd class="note" id="chatsNote" hidden><button type="button" id="chatsBtn" aria-expanded="false" aria-controls="chatsPanel"></button></dd></div>
-  </dl>
-  <section class="chats" id="chatsPanel" aria-label="AI chats started today" hidden>
-    <div class="chats-head">
+  <div class="stats" id="stats">
+    <dl class="stat"><dt>On the site now</dt><dd class="none" data-stat="now">Not available</dd></dl>
+    <dl class="stat"><dt>Visitors today</dt><dd class="none" data-stat="visitors">Not available</dd><dd class="note" id="countNote"></dd></dl>
+    <dl class="stat"><dt>Talk now, answered</dt><dd class="none" data-stat="answered">Not available</dd></dl>
+    <dl class="stat"><dt>AI chats started</dt><dd class="none" data-stat="chats">Not available</dd><dd class="note" id="chatsNote" hidden><button type="button" id="chatsBtn" aria-expanded="false" aria-controls="chatsPanel"></button></dd></dl>
+    <section class="panel" id="chatsPanel" aria-label="AI chats started today" hidden>
+    <div class="panel-head">
       <h2>AI chats</h2>
       <p>Click a line to read the chat.</p>
       <div class="pager" id="chatsPager" hidden>
@@ -299,7 +331,8 @@
     </div>
     <p class="plain" id="chatsMessage" role="status" hidden></p>
     <div id="chatsList"></div>
-  </section>
+    </section>
+  </div>
 
   <div class="toolbar">
     <h1>Recent meetings</h1>
@@ -914,8 +947,8 @@
   function setChatsOpen(open) {
     chatsPanel.hidden = !open;
     chatsBtn.setAttribute("aria-expanded", String(open));
-    chatsNote.parentNode.classList.toggle("dark", open);
-    document.getElementById("stats").classList.toggle("open", open);
+    chatsNote.parentNode.classList.toggle("open", open);
+    document.getElementById("stats").setAttribute("data-open", open ? "4" : "");
     chatsRequest++;
     if (open) { chatsStart = 0; loadChats(); return; }
     chats = []; chatRows = {}; chatsList.textContent = "";
@@ -972,22 +1005,24 @@
   }
 
   function createChat(c) {
-    var row = { id: c.id, drawn: 0, root: el("div", "chat"), button: el("button", "chat-row"), full: el("div", "chat-full") };
+    var row = { id: c.id, drawn: 0, root: el("div", "chat"), line: el("div", "chat-line"), button: el("button", "chat-row"), full: el("div", "chat-full") };
     row.button.type = "button";
     row.button.setAttribute("aria-expanded", "false");
     row.button.appendChild(el("span", "time", formatTime(c.startedAt)));
     row.button.appendChild(el("span", "first", c.first.replace(/\s+/g, " ").trim() || "No message was saved"));
-    row.button.appendChild(createIcon("caret", 10, 6, "M1 1l4 4 4-4", "none"));
+    row.line.appendChild(row.button);
+    row.line.appendChild(createIcon("caret", 10, 6, "M1 1l4 4 4-4", "none"));
     row.full.hidden = true;
     row.full.tabIndex = 0; // so the arrow keys can scroll it
     row.full.setAttribute("role", "region");
     row.full.setAttribute("aria-label", "The whole chat");
-    row.button.addEventListener("click", function () {
+    row.line.addEventListener("click", function () { // the button's own clicks land here too
       row.full.hidden = !row.full.hidden;
+      row.line.classList.toggle("open", !row.full.hidden);
       row.button.setAttribute("aria-expanded", String(!row.full.hidden));
       if (!row.full.hidden) loadChat(row);
     });
-    row.root.appendChild(row.button);
+    row.root.appendChild(row.line);
     row.root.appendChild(row.full);
     return row;
   }
@@ -1013,10 +1048,12 @@
 
   function addMessage(box, className, who, text, at) {
     if (!text) return;
-    var message = el("div", className);
+    var message = el("div", "message " + className);
+    var label = el("div");
     var when = new Date(at);
-    message.appendChild(el("b", "", who));
-    if (!isNaN(when)) message.appendChild(el("time", "", clock(when)));
+    label.appendChild(el("b", "", who));
+    if (!isNaN(when)) label.appendChild(el("time", "", clock(when)));
+    message.appendChild(label);
     message.appendChild(el("p", "", text));
     box.appendChild(message);
   }
