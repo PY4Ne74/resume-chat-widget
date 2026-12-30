@@ -1,4 +1,6 @@
-const { kvConfigured, listNotedTalkNowPings, saveTalkNowNote, deleteTalkNowPing } = require("../lib/kv.js");
+const { kvConfigured, listNotedTalkNowPings, saveTalkNowNote, setTalkNowNoteLink, deleteTalkNowPing, getRecords } = require("../lib/kv.js");
+const { hubspotOn } = require("../lib/hubspot.js");
+const { syncCallNote } = require("../lib/hubspot-sync.js");
 
 // Rob's private notes on "talk now" clicks, used only by the control room page.
 // GET lists them, POST saves one, and DELETE ?id= removes a click and its note.
@@ -104,12 +106,24 @@ module.exports = async (req, res) => {
       }
     }
 
+    const on = hubspotOn();
+    const [ping, old] = on ? await getRecords([`talknow:ping:${body.id}`, `talknow:note:${body.id}`]) : [];
     const result = await saveTalkNowNote(body.id, note);
     if (!result.found) {
       res.status(404).json({ error: "Unknown entry" });
       return;
     }
-    res.status(200).json({ note: result.note });
+    if (!on) {
+      res.status(200).json({ note: result.note });
+      return;
+    }
+    // Saved. HubSpot comes after, and whatever happens there is only reported.
+    const { link, done, message } = await syncCallNote({
+      id: body.id, clickedAt: ping && ping.timestamp, note, before: old && old.hubspot,
+    });
+    let saved = result.note;
+    if (saved) saved = await setTalkNowNoteLink(body.id, link).catch((err) => { console.error("note link failed:", err.name); return saved; });
+    res.status(200).json({ note: saved, hubspot: { done, message } });
   } catch (err) {
     console.error("talk-now-notes endpoint error:", err.name);
     res.status(500).json({ error: "Something went wrong" });

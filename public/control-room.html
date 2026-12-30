@@ -14,7 +14,7 @@
     --black:#000; --on-black:#F5F4FA; --on-black-dim:#A9A6B8; --purple-on-black:#8F6BFF;
     --body:#E9E7EE; --card:#FFF; --text:#15131C; --text-dim:#5D596B; --purple:#6440D8; --purple-dark:#5330C4;
     --edge:#CDC9D8; --stripe:#F4F2F8; --hover:#ECE9F3; --red:#B81F2B;
-    --orange:#FF8A1F; --dark:#24212F; --dark-raised:#2D2A3A; --dark-line:#3A3648; --dark-dim:#B3AFC2; --dark-soft:#D9D6E4;
+    --orange:#FF8A1F; --orange-on-white:#D26500; --dark:#24212F; --dark-raised:#2D2A3A; --dark-line:#3A3648; --dark-dim:#B3AFC2; --dark-soft:#D9D6E4;
   }
   * { box-sizing: border-box; }
   body {
@@ -140,6 +140,37 @@
   .message b { margin-right: 7px; color: var(--dark-soft); font-size: 0.78rem; font-weight: 600; }
   .message p { margin: 0; color: var(--dark-soft); white-space: pre-wrap; overflow-wrap: anywhere; }
   .message.visitor b, .message.visitor p { color: var(--on-black); }
+  /* A name HubSpot knows, wherever it shows. It opens the record. */
+  a.known { color: var(--orange-on-white); font-weight: 600; text-decoration: none; }
+  a.known:hover { text-decoration: underline; text-underline-offset: 3px; }
+  a.known:focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; border-radius: 4px; }
+  .panel a.known { color: var(--orange); }
+  .panel a.known:focus-visible { outline-color: var(--on-black); }
+  .count { padding: 1px 8px; background: #36324A; border-radius: 9px; color: #E4E0F2; font-size: 0.75rem; font-weight: 600; }
+  .panel-head .hint { margin-left: auto; }
+  .panel-head .hint + .pager { margin-left: 8px; }
+  #knownList { columns: 2; column-gap: 36px; }
+  .person { display: flex; align-items: center; gap: 12px; min-height: 51px; padding: 6px 0; border-top: 1px solid var(--dark-line); break-inside: avoid; }
+  .person div { flex: 1; min-width: 0; }
+  .person a, .person span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .person a { width: fit-content; max-width: 100%; font-size: 0.9rem; }
+  .person span { margin-top: 2px; }
+  .person span, .person time { color: var(--dark-dim); font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+  .chat-contact { flex: none; display: flex; align-items: center; gap: 10px; max-width: 34%; font-size: 0.8rem; cursor: default; }
+  .chat-contact a, .chat-contact span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chat-contact span { color: var(--dark-soft); }
+  .chat-contact button { flex: none; width: auto; padding: 6px 0; background: none; border: 0; border-radius: 4px; color: var(--dark-dim); font-size: 0.8rem; font-weight: 600; }
+  .chat-contact button:hover { background: none; color: var(--on-black); text-decoration: underline; text-underline-offset: 3px; }
+  .chat-email { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; padding: 12px 14px; background: var(--dark-raised); border-radius: 10px; font-size: 0.8rem; }
+  .chat-email label { color: var(--dark-dim); font-weight: 600; }
+  .chat-email input { flex: 1 1 200px; min-width: 0; height: 38px; padding: 0 11px; background: var(--dark); border: 1px solid #5A556E; border-radius: 8px; color: var(--on-black); font: inherit; font-size: 1rem; }
+  .chat-email button { flex: none; width: auto; height: 38px; padding: 0 16px; font-size: 0.82rem; }
+  .chat-email button.secondary { background: none; border-color: #5A556E; color: var(--on-black); }
+  .chat-email button.secondary:hover { background: var(--dark-line); border-color: #5A556E; }
+  .chat-email button:disabled { opacity: 0.6; cursor: default; }
+  .chat-said { margin: 0; padding: 0 0 12px; color: var(--dark-soft); font-size: 0.8rem; line-height: 1.45; overflow-wrap: anywhere; }
+  .chat-email .chat-said { flex-basis: 100%; padding: 0; }
+  .chat-said:empty { display: none; }
   .outs { display: flex; }
   .toolbar .out + .out { margin-left: 8px; }
   .toolbar .out { flex-shrink: 0; color: var(--purple); background: var(--card); border: 1px solid var(--edge); border-radius: 10px; padding: 6px 14px; font-size: 0.82rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
@@ -197,8 +228,10 @@
   .delete-ask p { flex: 1 1 0; margin: 0; text-align: right; color: var(--text); font-size: 0.85rem; line-height: 1.35; }
   .note-actions button.danger-solid { background: var(--red); border-color: var(--red); }
   .note-actions button.danger-solid:hover { background: #9C1822; border-color: #9C1822; }
-  .note-form [hidden] { display: none; }
+  .note-form [hidden], .log-item > [hidden] { display: none; }
+  .saved-line { margin: -1px 18px 10px; color: var(--text-dim); font-size: 0.8rem; line-height: 1.45; overflow-wrap: anywhere; }
   .note-message { color: var(--red); font-size: 0.8rem; }
+  .note-message.saved { flex: 1 1 200px; color: var(--text); line-height: 1.4; } /* saved here, with something to say about HubSpot */
   /* Answered: a purple pill with a purple dot. Missed: the same in red. */
   .badge { display: flex; align-items: center; justify-content: center; width: 28px; height: 18px; border-radius: 999px; }
   .badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; }
@@ -226,9 +259,12 @@
     .stats[data-open="2"] .panel, .stats[data-open="4"] .panel { border-top-right-radius: 0; }
     .panel-head { flex-wrap: wrap; }
     .panel-head p { order: 1; flex-basis: 100%; }
-    /* The date, then the question under it. */
-    .chat-line { align-items: flex-start; }
-    .chat-line .caret { margin-top: 15px; }
+    /* The date with the name and the caret beside it, then the question under them. */
+    .chat-line { position: relative; }
+    .chat-line .caret { position: absolute; top: 15px; right: 2px; margin: 0; }
+    .chat-contact { position: absolute; top: 4px; right: 24px; max-width: calc(100% - 140px); }
+    .panel-head .hint { margin-left: 0; }
+    #knownList { columns: 1; }
     .chat-row { display: block; padding: 9px 0 10px; }
     .chat-row .time, .chat-row .first { display: block; }
     .chat-row .first { margin-top: 3px; }
@@ -318,19 +354,25 @@
     </div>
   </div>
   <div class="stats" id="stats">
-    <dl class="stat"><dt>On the site now</dt><dd class="none" data-stat="now">Not available</dd></dl>
-    <dl class="stat"><dt>Visitors today</dt><dd class="none" data-stat="visitors">Not available</dd><dd class="note" id="countNote"></dd></dl>
-    <dl class="stat"><dt>Talk now, answered</dt><dd class="none" data-stat="answered">Not available</dd></dl>
-    <dl class="stat"><dt>AI chats started</dt><dd class="none" data-stat="chats">Not available</dd><dd class="note" id="chatsNote" hidden><button type="button" id="chatsBtn" aria-expanded="false" aria-controls="chatsPanel"></button></dd></dl>
+    <dl class="stat"><dt>On the site now</dt><dd class="none" data-stat="now">Not available</dd><dd class="note" data-known="now" hidden></dd></dl>
+    <dl class="stat"><dt>Visitors today</dt><dd class="none" data-stat="visitors">Not available</dd><dd class="note" data-known="visitors" hidden></dd><dd class="note" id="countNote"></dd></dl>
+    <dl class="stat"><dt>Talk now, answered</dt><dd class="none" data-stat="answered">Not available</dd><dd class="note" data-known="answered" hidden></dd></dl>
+    <dl class="stat"><dt>AI chats started</dt><dd class="none" data-stat="chats">Not available</dd><dd class="note" id="chatsNote" hidden></dd></dl>
+    <section class="panel" id="knownPanel" aria-label="Known in HubSpot" hidden>
+    <div class="panel-head">
+      <h2>Known in HubSpot</h2>
+      <span class="count" id="knownCount" hidden></span>
+      <p class="hint">Click a name to open their record</p>
+      <div class="pager" id="knownPager" hidden></div>
+    </div>
+    <p class="plain" id="knownMessage" role="status" hidden></p>
+    <div id="knownList"></div>
+    </section>
     <section class="panel" id="chatsPanel" aria-label="AI chats started today" hidden>
     <div class="panel-head">
       <h2>AI chats</h2>
-      <p>Click a line to read the chat.</p>
-      <div class="pager" id="chatsPager" hidden>
-        <span id="chatsRange"></span>
-        <button type="button" id="chatsNewer" aria-label="Newer chats"><svg width="6" height="10" viewBox="0 0 6 10" fill="none" aria-hidden="true"><path d="M5 1L1 5l4 4"/></svg></button>
-        <button type="button" id="chatsOlder" aria-label="Older chats"><svg width="6" height="10" viewBox="0 0 6 10" fill="none" aria-hidden="true"><path d="M1 1l4 4-4 4"/></svg></button>
-      </div>
+      <p id="chatsHint">Click a line to read the chat.</p>
+      <div class="pager" id="chatsPager" hidden></div>
     </div>
     <p class="plain" id="chatsMessage" role="status" hidden></p>
     <div id="chatsList"></div>
@@ -529,7 +571,7 @@
   }
 
   function createItem(p) {
-    var item = { id: p.id, page: p.page || "", note: null, root: el("div", "log-item"), form: null };
+    var item = { id: p.id, page: p.page || "", note: null, contact: p.contact || null, root: el("div", "log-item"), form: null };
     var row = el("div", "log-row");
     var pill = el("span", "badge " + (p.wasAvailable ? "hit" : "miss"));
     pill.title = p.wasAvailable ? "Answered" : "Missed";
@@ -547,7 +589,7 @@
     // A click anywhere on the row works like the Notes button, except on Play
     // or when it ends a text selection. The button's own clicks land here too.
     row.addEventListener("click", function (e) {
-      if (item.play.contains(e.target)) return;
+      if (e.target.closest("a")) return;
       var picked = window.getSelection();
       if (!item.button.contains(e.target) && picked && !picked.isCollapsed && row.contains(picked.anchorNode)) return;
       toggleForm(item);
@@ -561,17 +603,37 @@
     return item;
   }
 
+  // Opens the person's HubSpot record in a new tab.
+  function recordLink(id, name) {
+    var link = el("a", "known", name);
+    link.href = "https://app.hubspot.com/contacts/51973217/record/0-1/" + encodeURIComponent(id);
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.title = "Open in HubSpot";
+    return link;
+  }
+
+  // Who this was in HubSpot: the contact the saved email matched, or else the
+  // visitor HubSpot knew when they clicked. Null if neither.
+  function contactOf(item) {
+    var link = item.note && item.note.hubspot;
+    if (link && link.matched) return { id: link.contactId, name: link.name };
+    return item.contact || null;
+  }
+
   // The row stays one line: name, company and the first words of the note,
   // cut off with "..." where the space ends. With no note, or one that holds
   // only a link or a status, it shows the page they clicked on.
   function showNote(item) {
     var note = item.note || {};
-    var who = note.name || note.company || note.email || "";
+    var contact = contactOf(item);
+    var who = note.name || (contact && contact.name) || note.company || note.email || "";
+    var company = note.company || (!note.name && contact && contact.company) || "";
     var words = (note.notes || "").slice(0, 300).replace(/\s+/g, " ").trim();
     item.who.textContent = "";
     item.who.hidden = !who;
-    if (who) item.who.appendChild(el("b", "", who));
-    if (note.name && note.company) item.who.appendChild(document.createTextNode(", " + note.company));
+    if (who) item.who.appendChild(contact ? recordLink(contact.id, who) : el("b", "", who));
+    if (company && company !== who) item.who.appendChild(document.createTextNode(", " + company));
     item.text.textContent = words || (who ? "" : item.page);
     var recording = httpsLink(note.recording);
     item.play.hidden = !recording;
@@ -693,6 +755,8 @@
     form.remove = remove;
     form.ask = createDeleteQuestion(item, form);
     if (item.page) form.root.appendChild(el("div", "note-from", "From: " + item.page));
+    form.inHubspot = el("div", "note-from");
+    form.root.appendChild(form.inHubspot);
     form.root.appendChild(grid);
     form.root.appendChild(actions);
     form.root.appendChild(form.ask);
@@ -768,6 +832,10 @@
   function fillForm(item) {
     FIELDS.forEach(function (f) { item.form.inputs[f].value = (item.note && item.note[f]) || ""; });
     item.form.message.textContent = "";
+    var contact = contactOf(item);
+    item.form.inHubspot.textContent = contact ? "In HubSpot: " : "";
+    item.form.inHubspot.hidden = !contact;
+    if (contact) item.form.inHubspot.appendChild(recordLink(contact.id, contact.name));
     item.form.showLinks.forEach(function (show) { show(); });
   }
 
@@ -790,6 +858,7 @@
   function saveNote(item) {
     var form = item.form;
     if (form.saving) return;
+    form.message.classList.remove("saved");
     var sent = { id: item.id };
     FIELDS.forEach(function (f) { sent[f] = form.inputs[f].value; });
     if (sent.recording.trim() && !httpsLink(sent.recording.trim())) {
@@ -820,11 +889,29 @@
         item.note = data.note;
         showNote(item);
         // Anything typed while it was saving stays in the open form.
-        if (FIELDS.every(function (f) { return form.inputs[f].value === sent[f]; })) { fillForm(item); setOpen(item, false); }
+        var same = FIELDS.every(function (f) { return form.inputs[f].value === sent[f]; });
+        var hubspot = data.hubspot || { done: true, message: "" };
+        if (same) { fillForm(item); setOpen(item, !hubspot.done); }
+        // What happened in HubSpot. If something is left to fix, the form stays open and says so.
+        if (hubspot.done && same) saySaved(item, hubspot.message);
+        else { form.message.textContent = hubspot.message; form.message.classList.add("saved"); }
         renderLog();
       })
       .catch(function () { form.message.textContent = "That didn't save. Your notes are still here, so try again."; })
       .then(function () { form.saving = false; form.save.disabled = false; form.save.textContent = "Save"; });
+  }
+
+  // One line under the row, for ten seconds.
+  function saySaved(item, text) {
+    clearTimeout(item.saidTimer);
+    if (!item.said) {
+      item.said = el("p", "saved-line");
+      item.said.setAttribute("role", "status");
+      item.root.appendChild(item.said);
+    }
+    item.said.textContent = text;
+    item.said.hidden = !text;
+    item.saidTimer = setTimeout(function () { item.said.hidden = true; }, 10000);
   }
 
   // The newest clicks, then any older ones that have notes.
@@ -849,8 +936,9 @@
       var item = items[id] || (items[id] = createItem(p));
       var clean = !isDirty(item);
       item.ping = p;
-      if (JSON.stringify(item.note) !== JSON.stringify(p.note || null)) {
+      if (JSON.stringify([item.note, item.contact]) !== JSON.stringify([p.note || null, p.contact || null])) {
         item.note = p.note || null;
+        item.contact = p.contact || null;
         showNote(item);
         if (item.form && clean && !item.form.saving) fillForm(item);
       }
@@ -916,55 +1004,196 @@
       dd.classList.toggle("none", !known);
     });
     document.getElementById("countNote").textContent = stats && stats.startedToday ? "Counting started today" : "";
+    var known = (stats && stats.known) || {};
+    ["now", "visitors", "answered"].forEach(function (name) { showKnownButton(name, known[name]); });
     showChatsButton(stats ? stats.chats : null);
-    if (chatsOpen()) loadChats();
+    if (openList === "chats") loadChats();
+    else if (openList) loadKnown();
+  }
+
+  // ---- The lists under the numbers ----
+  // One is open at a time: the names HubSpot knows, or today's AI chats.
+  var LISTS = ["now", "visitors", "answered", "chats"]; // in the order of the cards
+  var openList = "";
+  var statsBox = document.getElementById("stats");
+  var chatsPanel = document.getElementById("chatsPanel");
+  var knownPanel = document.getElementById("knownPanel");
+
+  function card(name) { return statsBox.children[LISTS.indexOf(name)]; }
+
+  function setOpenList(name) {
+    openList = name;
+    LISTS.forEach(function (each) {
+      card(each).classList.toggle("open", each === name);
+      var button = card(each).querySelector("button");
+      if (button) button.setAttribute("aria-expanded", String(each === name));
+    });
+    statsBox.setAttribute("data-open", name ? LISTS.indexOf(name) + 1 : "");
+    chatsPanel.hidden = name !== "chats";
+    knownPanel.hidden = !name || name === "chats";
+    clearChats();
+    clearKnown();
+    if (name === "chats") loadChats();
+    else if (name) loadKnown();
+  }
+
+  function toggleList(name) { setOpenList(openList === name ? "" : name); }
+
+  // The words under a number, with the caret that opens its list.
+  function addListButton(note, name, panel) {
+    var button = el("button");
+    button.type = "button";
+    button.setAttribute("aria-expanded", "false");
+    button.setAttribute("aria-controls", panel);
+    var label = document.createTextNode("");
+    button.appendChild(label);
+    button.appendChild(createIcon("caret", 10, 6, "M1 1l4 4 4-4", "none"));
+    button.addEventListener("click", function () { toggleList(name); });
+    note.appendChild(button);
+    return label;
+  }
+
+  // "1 to 5 of 12" and the two arrows. It hides itself when one page is enough.
+  function createPager(id, perPage, what, draw) {
+    var box = document.getElementById(id);
+    var range = el("span");
+    box.appendChild(range);
+    function arrow(label, path, by) {
+      var button = el("button");
+      button.type = "button";
+      button.setAttribute("aria-label", label + " " + what);
+      button.appendChild(createIcon("", 6, 10, path, "none"));
+      button.addEventListener("click", function () {
+        pager.start += by * perPage;
+        draw();
+        if (button.disabled) (by > 0 ? newer : older).focus();
+      });
+      box.appendChild(button);
+      return button;
+    }
+    var newer = arrow("Newer", "M5 1L1 5l4 4", -1);
+    var older = arrow("Older", "M1 1l4 4-4 4", 1);
+    var pager = {
+      start: 0, // the first one on this page
+      cut: function (all) {
+        if (pager.start >= all.length) pager.start = Math.max(0, all.length - 1);
+        pager.start -= pager.start % perPage;
+        var end = Math.min(pager.start + perPage, all.length);
+        box.hidden = all.length <= perPage;
+        range.textContent = (end - pager.start > 1 ? (pager.start + 1) + " to " + end : end) + " of " + all.length;
+        newer.disabled = !pager.start;
+        older.disabled = end >= all.length;
+        return all.slice(pager.start, end);
+      },
+      // Someone reading further back stays on the same ones when a new one comes in.
+      follow: function (before, after) {
+        var top = pager.start && before[pager.start];
+        if (top) after.forEach(function (x, i) { if (x.id === top.id) pager.start = i - (i % perPage); });
+      },
+    };
+    return pager;
+  }
+
+  function getJson(address) {
+    return fetch(address, { headers: authHeaders() }).then(function (r) {
+      if (r.status === 401) { showLogin("Session expired — log in again."); throw new Error("unauthorized"); }
+      if (!r.ok) throw new Error("not loaded");
+      return r.json();
+    });
+  }
+
+  // ---- Names HubSpot knows ----
+  var knownLabels = {};
+  var people = [];
+  var knownRequest = 0;
+  var knownList = document.getElementById("knownList");
+  var knownMessage = document.getElementById("knownMessage");
+  var knownCount = document.getElementById("knownCount");
+  var knownPager = createPager("knownPager", 10, "names", drawKnown);
+
+  // Nothing shows when HubSpot isn't connected or couldn't be read. With
+  // nobody known there is nothing to open, so it is plain text.
+  function showKnownButton(name, n) {
+    var note = statsBox.querySelector('[data-known="' + name + '"]');
+    var ok = typeof n === "number";
+    if (openList === name && !n) { if (ok) setOpenList(""); else return; }
+    note.hidden = !ok;
+    if (!ok) return;
+    if (!n) { note.textContent = "None known in HubSpot"; knownLabels[name] = null; return; }
+    if (!knownLabels[name]) { note.textContent = ""; knownLabels[name] = addListButton(note, name, "knownPanel"); }
+    knownLabels[name].data = n.toLocaleString("en-US") + " known in HubSpot";
+  }
+
+  function sayKnown(text) { knownMessage.textContent = text; knownMessage.hidden = !text; }
+
+  function clearKnown() {
+    knownRequest++;
+    people = [];
+    knownPager.start = 0;
+    knownPager.cut(people);
+    knownList.textContent = "";
+    knownCount.hidden = true;
+    sayKnown("");
+  }
+
+  function loadKnown() {
+    var mine = ++knownRequest;
+    if (!people.length) sayKnown("Loading...");
+    getJson("/api/control-room-known?list=" + openList).then(function (data) {
+      if (mine !== knownRequest) return;
+      knownPager.follow(people, data.people);
+      people = data.people;
+      sayKnown(people.length ? "" : "Nobody right now.");
+      drawKnown();
+    }).catch(function () { if (mine === knownRequest) sayKnown("The names couldn't be loaded from HubSpot. Refresh to try again."); });
+  }
+
+  function drawKnown() {
+    var focused = knownList.contains(document.activeElement) && document.activeElement.href;
+    knownList.textContent = "";
+    knownPager.cut(people).forEach(function (p) {
+      var row = el("div", "person");
+      var names = el("div");
+      names.appendChild(recordLink(p.id, p.name));
+      if (p.company) names.appendChild(el("span", "", p.company));
+      row.appendChild(names);
+      var seen = new Date(p.lastSeen);
+      if (!isNaN(seen)) row.appendChild(el("time", "", clock(seen)));
+      knownList.appendChild(row);
+      if (focused === names.firstChild.href) names.firstChild.focus();
+    });
+    knownCount.textContent = people.length;
+    knownCount.hidden = !people.length;
   }
 
   // ---- AI chats ----
   // Today's chats, from the same list the number is counted from. What people
   // typed is only ever set as text, never as HTML.
-  var CHATS_PER_PAGE = 5;
   var chatsNote = document.getElementById("chatsNote");
-  var chatsBtn = document.getElementById("chatsBtn");
-  var chatsPanel = document.getElementById("chatsPanel");
   var chatsList = document.getElementById("chatsList");
   var chatsMessage = document.getElementById("chatsMessage");
   var chats = [];        // today's, newest first
   var chatRows = {};     // what has been drawn, by id
-  var chatsStart = 0;    // the first one on this page of the list
   var chatsRequest = 0;  // only the newest answer counts
-  var chatsLabel = document.createTextNode("");
-  chatsBtn.appendChild(chatsLabel);
-  chatsBtn.appendChild(createIcon("caret", 10, 6, "M1 1l4 4 4-4", "none"));
-
-  function chatsOpen() { return !chatsPanel.hidden; }
+  var chatsLabel = addListButton(chatsNote, "chats", "chatsPanel");
+  var chatsPager = createPager("chatsPager", 5, "chats", drawChats);
 
   // With no chats, or a number that couldn't be read, there is nothing to open.
   function showChatsButton(n) {
     var some = typeof n === "number" && n > 0;
     if (some) chatsLabel.data = n === 1 ? "See the chat" : "See all " + n.toLocaleString("en-US") + " chats";
-    if (n === 0 && chatsOpen()) setChatsOpen(false);
-    chatsNote.hidden = !some && !chatsOpen();
+    if (n === 0 && openList === "chats") setOpenList("");
+    chatsNote.hidden = !some && openList !== "chats";
   }
 
-  function setChatsOpen(open) {
-    chatsPanel.hidden = !open;
-    chatsBtn.setAttribute("aria-expanded", String(open));
-    chatsNote.parentNode.classList.toggle("open", open);
-    document.getElementById("stats").setAttribute("data-open", open ? "4" : "");
+  function clearChats() {
     chatsRequest++;
-    if (open) { chatsStart = 0; loadChats(); return; }
     chats = []; chatRows = {}; chatsList.textContent = "";
+    chatsPager.start = 0;
     chatsMessage.hidden = true;
   }
 
-  function getChats(query) {
-    return fetch("/api/control-room-chats" + query, { headers: authHeaders() }).then(function (r) {
-      if (r.status === 401) { showLogin("Session expired — log in again."); throw new Error("unauthorized"); }
-      if (!r.ok) throw new Error("no chats");
-      return r.json();
-    });
-  }
+  function getChats(query) { return getJson("/api/control-room-chats" + query); }
 
   function say(text) { chatsMessage.textContent = text; chatsMessage.hidden = !text; }
 
@@ -972,25 +1201,24 @@
     var mine = ++chatsRequest;
     if (!chats.length) say("Loading...");
     getChats("").then(function (data) {
-      if (mine !== chatsRequest || !chatsOpen()) return;
-      // Someone reading further back stays on the same chats when a new one comes in.
-      var top = chatsStart && chats[chatsStart];
+      if (mine !== chatsRequest) return;
+      chatsPager.follow(chats, data.chats);
       chats = data.chats;
-      if (top) chats.forEach(function (c, i) { if (c.id === top.id) chatsStart = i - (i % CHATS_PER_PAGE); });
       say("");
       var number = document.querySelector('[data-stat="chats"]');
       number.textContent = chats.length.toLocaleString("en-US");
       number.classList.remove("none");
       showChatsButton(chats.length);
       drawChats();
-    }).catch(function () { if (mine === chatsRequest && chatsOpen()) say("The chats couldn't be loaded. Refresh to try again."); });
+    }).catch(function () { if (mine === chatsRequest) say("The chats couldn't be loaded. Refresh to try again."); });
   }
 
   function drawChats() {
-    if (chatsStart >= chats.length) chatsStart = Math.max(0, chats.length - 1);
-    chatsStart -= chatsStart % CHATS_PER_PAGE;
-    var end = Math.min(chatsStart + CHATS_PER_PAGE, chats.length);
-    var shown = chats.slice(chatsStart, end).map(function (c) { return chatRows[c.id] || (chatRows[c.id] = createChat(c)); });
+    var shown = chatsPager.cut(chats).map(function (c) {
+      var row = chatRows[c.id] || (chatRows[c.id] = createChat(c));
+      showContact(row, c.contact);
+      return row;
+    });
     [].slice.call(chatsList.children).forEach(function (node) {
       if (!shown.some(function (row) { return row.root === node; })) node.remove();
     });
@@ -1001,10 +1229,12 @@
       next = shown[i].root;
       if (!shown[i].full.hidden) loadChat(shown[i]);
     }
-    document.getElementById("chatsPager").hidden = chats.length <= CHATS_PER_PAGE;
-    document.getElementById("chatsRange").textContent = (end - chatsStart > 1 ? (chatsStart + 1) + " to " + end : end) + " of " + chats.length;
-    document.getElementById("chatsNewer").disabled = !chatsStart;
-    document.getElementById("chatsOlder").disabled = end >= chats.length;
+    showKnownChats();
+  }
+
+  function showKnownChats() {
+    var n = chats.filter(function (c) { return c.contact && c.contact.id; }).length;
+    document.getElementById("chatsHint").textContent = n ? n + " known in HubSpot" : "Click a line to read the chat.";
   }
 
   function createChat(c) {
@@ -1014,12 +1244,14 @@
     row.button.appendChild(el("span", "time", formatTime(c.startedAt)));
     row.button.appendChild(el("span", "first", c.first.replace(/\s+/g, " ").trim() || "No message was saved"));
     row.line.appendChild(row.button);
+    if ("contact" in c) row.line.appendChild(row.contact = el("div", "chat-contact")); // only with HubSpot connected
     row.line.appendChild(createIcon("caret", 10, 6, "M1 1l4 4 4-4", "none"));
     row.full.hidden = true;
     row.full.tabIndex = 0; // so the arrow keys can scroll it
     row.full.setAttribute("role", "region");
     row.full.setAttribute("aria-label", "The whole chat");
-    row.line.addEventListener("click", function () { // the button's own clicks land here too
+    row.line.addEventListener("click", function (e) { // the button's own clicks land here too
+      if (row.contact && row.contact.contains(e.target)) return;
       row.full.hidden = !row.full.hidden;
       row.line.classList.toggle("open", !row.full.hidden);
       row.button.setAttribute("aria-expanded", String(!row.full.hidden));
@@ -1061,16 +1293,92 @@
     box.appendChild(message);
   }
 
-  function turnPage(by) {
-    chatsStart += by * CHATS_PER_PAGE;
-    drawChats();
-    var other = document.getElementById(by > 0 ? "chatsNewer" : "chatsOlder");
-    if (document.getElementById(by > 0 ? "chatsOlder" : "chatsNewer").disabled) other.focus();
+  // Who the chat was with: a name that opens HubSpot, an email HubSpot doesn't
+  // have, or nothing yet. Drawn again only when it changes.
+  function showContact(row, contact) {
+    if (!row.contact || row.shown === JSON.stringify(contact || null)) return;
+    row.shown = JSON.stringify(contact || null);
+    row.email = contact ? contact.email : "";
+    row.contact.textContent = "";
+    if (contact) row.contact.appendChild(contact.id ? recordLink(contact.id, contact.name) : el("span", "", contact.email));
+    if (contact) row.contact.firstChild.title = contact.email;
+    var edit = el("button", "", contact ? "Edit" : "Add email");
+    edit.type = "button";
+    if (contact) edit.setAttribute("aria-label", "Edit the email");
+    edit.addEventListener("click", function () { askEmail(row); });
+    row.contact.appendChild(edit);
   }
 
-  chatsBtn.addEventListener("click", function () { setChatsOpen(!chatsOpen()); });
-  document.getElementById("chatsNewer").addEventListener("click", function () { turnPage(-1); });
-  document.getElementById("chatsOlder").addEventListener("click", function () { turnPage(1); });
+  function sayAbout(row, text) {
+    if (!row.said) {
+      row.said = el("p", "chat-said");
+      row.said.setAttribute("role", "status");
+    }
+    row.said.textContent = text;
+    if (row.form && !row.form.hidden) row.form.appendChild(row.said);
+    else row.root.insertBefore(row.said, row.full);
+  }
+
+  function askEmail(row) {
+    if (row.form && !row.form.hidden) { closeEmail(row); return; }
+    if (!row.form) {
+      row.form = el("form", "chat-email");
+      row.form.noValidate = true;
+      var label = el("label", "", "Their email");
+      row.input = textInput("email", 200);
+      row.input.id = label.htmlFor = "chat-email-" + row.id;
+      row.input.autocomplete = "off";
+      row.save = el("button", "", "Save");
+      row.save.type = "submit";
+      var cancel = el("button", "secondary", "Cancel");
+      cancel.type = "button";
+      cancel.addEventListener("click", function () { closeEmail(row); });
+      row.form.addEventListener("submit", function (e) { e.preventDefault(); saveEmail(row); });
+      [label, row.input, row.save, cancel].forEach(function (x) { row.form.appendChild(x); });
+      row.root.insertBefore(row.form, row.full);
+    }
+    row.form.hidden = false;
+    row.input.value = row.email;
+    sayAbout(row, "");
+    row.input.focus();
+  }
+
+  function closeEmail(row) {
+    if (row.save.disabled) return;
+    row.form.hidden = true;
+    sayAbout(row, "");
+    row.contact.querySelector("button").focus();
+  }
+
+  function saveEmail(row) {
+    if (row.save.disabled) return;
+    var email = row.input.value.trim();
+    if (email ? !mailLink(email) : !row.email) { sayAbout(row, "That doesn't look like an email address."); return; }
+    row.save.disabled = true;
+    row.save.textContent = "Saving...";
+    sayAbout(row, "");
+    var data = null;
+    fetch("/api/control-room-chats", { method: "POST", headers: authHeaders(), body: JSON.stringify({ id: row.id, email: email }) })
+      .then(function (r) {
+        if (r.status === 401) { showLogin("Session expired — log in again."); throw new Error("unauthorized"); }
+        if (!r.ok) throw new Error("not saved");
+        return r.json();
+      })
+      .then(function (answer) { data = answer; })
+      .catch(function () { sayAbout(row, "That didn't save, so try again."); })
+      .then(function () {
+        row.save.disabled = false;
+        row.save.textContent = "Save";
+        if (!data) return;
+        chatsRequest++; // a list already on its way still has the old name
+        chats.forEach(function (c) { if (c.id === row.id) c.contact = data.contact; });
+        showContact(row, data.contact);
+        showKnownChats();
+        // Done: the form goes and the line stays. Not done: it stays open with the reason.
+        if (data.done) { closeEmail(row); sayAbout(row, data.message); }
+        else sayAbout(row, data.message);
+      });
+  }
 
   function loadStats() {
     fetch("/api/control-room-stats", { headers: authHeaders() })
@@ -1105,7 +1413,7 @@
     loginError.textContent = message || "";
     if (pollTimer) clearInterval(pollTimer);
     clearInterval(statsTimer);
-    if (chatsOpen()) setChatsOpen(false);
+    if (openList) setOpenList("");
   }
 
   loginBtn.addEventListener("click", function () {

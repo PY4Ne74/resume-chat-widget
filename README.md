@@ -88,3 +88,15 @@ quantified — that's what makes the chat's claims credible instead of generic.
   `knowledge-base.json` and instructs the model to say so honestly rather than force a fake match.
   If you ever see it generate a fact that isn't in that file, that's a bug worth fixing immediately
   in the prompt.
+
+## HubSpot in the control room (optional)
+
+Set `HUBSPOT_KEY` in Vercel to a HubSpot service key with only
+`crm.objects.contacts.read` and `crm.objects.contacts.write`, then redeploy.
+Without it every HubSpot feature is off and the page looks and works as before.
+
+With it, the control room shows which visitors HubSpot knows, puts saved call
+notes and AI chats on the contact with exactly the same email, and records a
+Talk now click on a known contact. Contacts are never created. Knowing visitors
+also needs the website to send HubSpot's visitor ID to `api/site-visitor.js`
+and, on a click, to `api/talk-now.js`; the ID is never stored or logged.

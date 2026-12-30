@@ -1,5 +1,6 @@
 const { kvConfigured } = require("../lib/kv.js");
 const { readSiteStats } = require("../lib/site-stats.js");
+const { countKnown } = require("../lib/known-visitors.js");
 
 // Only in the Authorization header, never in the URL.
 function isAuthorized(req) {
@@ -22,5 +23,6 @@ module.exports = async (req, res) => {
     res.status(503).json({ error: "Storage is not set up" });
     return;
   }
-  res.status(200).json(await readSiteStats());
+  const [stats, known] = await Promise.all([readSiteStats(), countKnown()]);
+  res.status(200).json({ ...stats, known });
 };

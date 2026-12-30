@@ -1,9 +1,12 @@
 const { kvConfigured, getAvailability, recordTalkNowPing } = require("../lib/kv.js");
 const { alertClick } = require("../lib/phone-alerts.js");
+const { hubspotOn } = require("../lib/hubspot.js");
+const { VISITOR, visitorClicked } = require("../lib/known-visitors.js");
 
 const MAX_PAGE_LENGTH = 300;
 const RATE_LIMIT_WINDOW_MS = 60 * 1000;
 const RATE_LIMIT_MAX_REQUESTS = 10; // several people can share one office address
+const HUBSPOT_WAIT_MS = 8000;
 
 // Same in-memory, per-instance approach as api/chat.js — proportionate for a
 // personal resume site, just stops a script from spamming pings.
@@ -51,7 +54,7 @@ module.exports = async (req, res) => {
     return;
   }
 
-  const { page } = req.body || {};
+  const { page, visitor } = req.body || {};
   const safePage = typeof page === "string" ? page.slice(0, MAX_PAGE_LENGTH) : null;
 
   let available = false;
@@ -68,10 +71,23 @@ module.exports = async (req, res) => {
   // sends this request and doesn't wait for the answer, so finishing both
   // first costs the visitor nothing, and Vercel may stop work left for after
   // the answer. Neither one throws, and the alert has its own time limit.
-  await Promise.all([
+  const [ping] = await Promise.all([
     recordTalkNowPing({ page: safePage, wasAvailable: available, ip }),
     alertClick({ headers: req.headers, page: safePage }),
   ]);
+
+  // A visitor HubSpot already knows gets the click on their contact too. Last,
+  // so the control room and the alerts never wait for HubSpot.
+  if (ping && hubspotOn() && typeof visitor === "string" && VISITOR.test(visitor)) {
+    let timer;
+    await Promise.race([
+      visitorClicked(visitor, ping).catch((err) => {
+        console.error("talk-now HubSpot step failed:", err.status === undefined ? err.name : err.status);
+      }),
+      new Promise((done) => { timer = setTimeout(done, HUBSPOT_WAIT_MS); }),
+    ]);
+    clearTimeout(timer);
+  }
 
   res.status(200).json({ available });
 };
