@@ -90,9 +90,6 @@
   /* A long name or company is cut off, so the note keeps some room. */
   .log-row .who { flex: 0 1 auto; max-width: 30%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .log-row .who b { font-weight: 600; }
-  /* A purple dot for "follow up needed"; the padding makes it easier to hover. */
-  .follow-dot { padding: 6px; margin: -6px; }
-  .follow-dot::before { content: ""; display: block; width: 9px; height: 9px; border-radius: 50%; background: var(--purple); }
   .log-row .time { color: var(--text-dim); font-size: 0.75rem; white-space: nowrap; }
   .play {
     display: inline-flex; align-items: center; gap: 6px; background: var(--purple); color: #FFF; border: 1px solid var(--purple);
@@ -140,9 +137,11 @@
   .delete-buttons .danger-solid:hover { background: #9C1822; border-color: #9C1822; }
   .delete-buttons button:disabled { opacity: 0.6; cursor: default; }
   .note-message { color: var(--red); font-size: 0.8rem; }
-  .badge { display: inline-block; font-size: 0.68rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.04em; }
-  .badge.hit { background: #ECE6FB; color: #5330C4; }
-  .badge.miss { background: #FBE9EA; color: var(--red); }
+  /* Answered: a purple pill with a purple dot. Missed: the same in red. */
+  .badge { display: flex; align-items: center; justify-content: center; width: 28px; height: 18px; border-radius: 999px; }
+  .badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; }
+  .badge.hit { background: #DDD2FA; } .badge.hit::before { background: var(--purple); }
+  .badge.miss { background: #F8D7D9; } .badge.miss::before { background: var(--red); }
   .empty { color: var(--text-dim); text-align: center; padding: 36px 0; }
   .perm-hint { color: var(--text-dim); font-size: 0.8rem; line-height: 1.5; margin: 12px 0 0; }
   .perm-hint:empty { display: none; }
@@ -158,7 +157,7 @@
     .log-row::after { content: ""; order: 2; flex-basis: 100%; }
     .log-row .who { flex: 1 1 0; max-width: none; }
     .log-row .time { order: 1; margin-left: auto; }
-    .log-row .follow-dot, .log-row .text, .log-row .play, .log-row button.secondary { order: 3; }
+    .log-row .text, .log-row .play, .log-row button.secondary { order: 3; }
     .log-row .play, .log-row button.secondary { padding-top: 4px; padding-bottom: 4px; }
     .note-grid { grid-template-columns: minmax(0, 1fr); }
     .note-actions { gap: 8px; }
@@ -429,13 +428,13 @@
   function createItem(p) {
     var item = { id: p.id, page: p.page || "", note: null, root: el("div", "log-item"), form: null };
     var row = el("div", "log-row");
-    row.appendChild(el("span", "badge " + (p.wasAvailable ? "hit" : "miss"), p.wasAvailable ? "answered" : "missed"));
+    var pill = el("span", "badge " + (p.wasAvailable ? "hit" : "miss"));
+    pill.title = p.wasAvailable ? "Answered" : "Missed";
+    pill.setAttribute("role", "img");
+    pill.setAttribute("aria-label", pill.title);
+    row.appendChild(pill);
     item.who = el("span", "who");
     item.text = el("span", "text");
-    item.flag = el("span", "follow-dot");
-    item.flag.title = "Follow up needed";
-    item.flag.setAttribute("role", "img");
-    item.flag.setAttribute("aria-label", "Follow up needed");
     item.play = createPlay();
     item.button = el("button", "secondary", "Notes");
     item.button.type = "button";
@@ -449,7 +448,6 @@
       if (!item.button.contains(e.target) && picked && !picked.isCollapsed && row.contains(picked.anchorNode)) return;
       toggleForm(item);
     });
-    row.appendChild(item.flag);
     row.appendChild(item.who);
     row.appendChild(item.text);
     row.appendChild(el("span", "time", formatTime(p.timestamp)));
@@ -472,7 +470,6 @@
     if (who) item.who.appendChild(el("b", "", who));
     if (note.name && note.company) item.who.appendChild(document.createTextNode(", " + note.company));
     item.text.textContent = words || (who ? "" : item.page);
-    item.flag.hidden = note.status !== "follow_up";
     var recording = httpsLink(note.recording);
     item.play.hidden = !recording;
     if (recording) item.play.href = recording;
