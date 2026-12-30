@@ -125,17 +125,12 @@
   .note-actions button:disabled { opacity: 0.6; cursor: default; }
   .note-actions button.danger { margin-left: auto; color: var(--red); }
   .note-actions button.danger:hover { border-color: var(--red); }
-  .delete-box { width: min(340px, calc(100vw - 40px)); padding: 0; border: 0; border-radius: 14px; background: var(--card); color: var(--text); box-shadow: 0 18px 50px rgba(0,0,0,0.35); }
-  .delete-box::backdrop { background: rgba(0,0,0,0.55); }
-  .delete-box > div { padding: 22px 22px 20px; }
-  .delete-box p { margin: 6px 0 0; color: var(--text-dim); font-size: 0.92rem; line-height: 1.45; }
-  .delete-box .problem { color: var(--red); }
-  .delete-box .problem:empty { display: none; }
-  .delete-buttons { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
-  .delete-buttons button, .delete-buttons button.secondary { width: auto; padding: 9px 18px; font-size: 0.88rem; }
-  .delete-buttons .danger-solid { background: var(--red); border-color: var(--red); }
-  .delete-buttons .danger-solid:hover { background: #9C1822; border-color: #9C1822; }
-  .delete-buttons button:disabled { opacity: 0.6; cursor: default; }
+  /* The question takes the place of Save, Cancel and Delete entry. Confirm
+     delete ends where Delete entry was, so the mouse is already on it. */
+  .delete-ask p { flex: 1 1 0; margin: 0; text-align: right; color: var(--text); font-size: 0.85rem; line-height: 1.35; }
+  .note-actions button.danger-solid { background: var(--red); border-color: var(--red); }
+  .note-actions button.danger-solid:hover { background: #9C1822; border-color: #9C1822; }
+  .note-form [hidden] { display: none; }
   .note-message { color: var(--red); font-size: 0.8rem; }
   /* Answered: a purple pill with a purple dot. Missed: the same in red. */
   .badge { display: flex; align-items: center; justify-content: center; width: 28px; height: 18px; border-radius: 999px; }
@@ -161,6 +156,8 @@
     .log-row .play, .log-row button.secondary { padding-top: 4px; padding-bottom: 4px; }
     .note-grid { grid-template-columns: minmax(0, 1fr); }
     .note-actions { gap: 8px; }
+    .delete-ask { justify-content: flex-end; }
+    .delete-ask p { flex-basis: 100%; order: 1; } /* below, so Confirm delete stays put */
     .note-actions button, .note-actions button.secondary { padding-left: 14px; padding-right: 14px; }
   }
   @media (prefers-reduced-motion: reduce) { .notif-banner { animation: none; } .caret { transition: none; } }
@@ -233,16 +230,6 @@
   </div></div>
 </div>
 
-<dialog id="deleteBox" class="delete-box" aria-labelledby="deleteTitle" aria-describedby="deleteText"><div>
-  <h1 id="deleteTitle">Are you sure?</h1>
-  <p id="deleteText">This cannot be undone.</p>
-  <p class="problem" id="deleteProblem" role="alert"></p>
-  <div class="delete-buttons">
-    <button type="button" class="secondary" id="deleteCancel" autofocus>Cancel</button>
-    <button type="button" class="danger-solid" id="deleteConfirm">Delete</button>
-  </div>
-</div></dialog>
-
 <script>
 (function () {
   // ---- CONFIG: same Meet link used in widget/talk-now-widget.html ----
@@ -268,10 +255,6 @@
   var joinRoomBtn = document.getElementById("joinRoomBtn");
   var logList = document.getElementById("logList");
   var refreshBtn = document.getElementById("refreshBtn");
-  var deleteBox = document.getElementById("deleteBox");
-  var deleteProblem = document.getElementById("deleteProblem");
-  var deleteCancel = document.getElementById("deleteCancel");
-  var deleteConfirm = document.getElementById("deleteConfirm");
 
   var password = sessionStorage.getItem(STORAGE_KEY) || "";
   var pollTimer = null;
@@ -584,65 +567,83 @@
     actions.appendChild(form.message);
     var remove = el("button", "secondary danger", "Delete entry");
     remove.type = "button";
-    remove.addEventListener("click", function () { if (!form.saving) askDelete(item); });
+    remove.addEventListener("click", function () { if (!form.saving) askDelete(form, true); });
     actions.appendChild(remove);
+    form.actions = actions;
+    form.remove = remove;
+    form.ask = createDeleteQuestion(item, form);
     if (item.page) form.root.appendChild(el("div", "note-from", "From: " + item.page));
     form.root.appendChild(grid);
     form.root.appendChild(actions);
+    form.root.appendChild(form.ask);
     cancel.addEventListener("click", function () { if (!form.saving) { fillForm(item); setOpen(item, false); renderLog(); } });
-    form.root.addEventListener("submit", function (e) { e.preventDefault(); saveNote(item); });
+    form.root.addEventListener("submit", function (e) { e.preventDefault(); if (form.ask.hidden) saveNote(item); });
     item.form = form;
     item.root.appendChild(form.root);
     fillForm(item);
   }
 
   // ---- Deleting an entry ----
-  // One pop-up for the whole list. The browser's own dialog keeps the focus
-  // inside it, closes on Escape and gives the focus back afterwards.
-  var deleting = null; // the entry the pop-up is about
-  var deleteBusy = false;
+  var DELETE_QUESTION = "Are you sure? This cannot be undone.";
 
-  function askDelete(item) {
-    deleting = item;
-    deleteProblem.textContent = "";
-    deleteBox.showModal();
-    deleteCancel.focus();
+  function createDeleteQuestion(item, form) {
+    var ask = el("div", "note-actions delete-ask");
+    ask.hidden = true;
+    form.askText = el("p", "", DELETE_QUESTION);
+    form.askText.id = "delete-" + item.id;
+    form.askText.setAttribute("role", "status");
+    form.no = el("button", "secondary", "Cancel");
+    form.no.type = "button";
+    form.yes = el("button", "danger-solid", "Confirm delete");
+    form.yes.type = "button";
+    form.yes.setAttribute("aria-describedby", form.askText.id);
+    ask.appendChild(form.askText);
+    ask.appendChild(form.no);
+    ask.appendChild(form.yes);
+    function back() { if (!form.saving) { askDelete(form, false); form.remove.focus(); } }
+    form.no.addEventListener("click", back);
+    form.root.addEventListener("keydown", function (e) { if (e.key === "Escape" && !ask.hidden) back(); });
+    // The button appears under the mouse, so the second half of a double
+    // click must not count.
+    form.yes.addEventListener("click", function () { if (Date.now() - form.askedAt >= 500) deleteItem(item); });
+    return ask;
   }
 
-  function closeDelete() { if (!deleteBusy) deleteBox.close(); }
+  // Swaps the form's buttons for the question, or back. Nothing typed changes.
+  function askDelete(form, open) {
+    form.actions.hidden = open;
+    form.ask.hidden = !open;
+    form.askText.textContent = DELETE_QUESTION;
+    form.askedAt = Date.now();
+    if (open) form.no.focus();
+  }
 
-  deleteCancel.addEventListener("click", closeDelete);
-  deleteBox.addEventListener("click", function (e) { if (e.target === deleteBox) closeDelete(); }); // outside the box
-  deleteBox.addEventListener("cancel", function (e) { if (deleteBusy) e.preventDefault(); }); // Escape
-
-  deleteConfirm.addEventListener("click", function () {
-    var item = deleting;
-    if (deleteBusy || !item || item.form.saving) return;
-    deleteBusy = item.form.saving = true;
-    deleteConfirm.disabled = deleteCancel.disabled = true;
-    deleteConfirm.textContent = "Deleting...";
-    deleteProblem.textContent = "";
+  function deleteItem(item) {
+    var form = item.form;
+    if (form.saving) return;
+    form.saving = true;
+    form.yes.disabled = form.no.disabled = true;
+    form.yes.textContent = "Deleting...";
     fetch("/api/talk-now-notes?id=" + item.id, { method: "DELETE", headers: authHeaders() })
       .then(function (r) {
-        if (r.status === 401) { deleteBox.close(); showLogin("Session expired — log in again."); return; }
+        if (r.status === 401) { showLogin("Session expired — log in again."); throw new Error("unauthorized"); }
         if (!r.ok) throw new Error("not deleted");
         ignoreBefore = requestCount + 1; // a poll already on its way still has the entry
         recent = recent.filter(function (p) { return p.id !== item.id; });
         delete noted[item.id];
         delete items[item.id];
         var near = item.root.nextSibling || item.root.previousSibling;
-        deleteBox.close();
         item.root.remove();
         renderLog();
         ((near && near.querySelector && near.querySelector(".log-row button")) || refreshBtn).focus();
       })
-      .catch(function () { deleteProblem.textContent = "That didn't delete. The entry is still here, so try again."; })
+      .catch(function () { form.askText.textContent = "That didn't delete. The entry is still here, so try again."; })
       .then(function () {
-        deleteBusy = item.form.saving = false;
-        deleteConfirm.disabled = deleteCancel.disabled = false;
-        deleteConfirm.textContent = "Delete";
+        form.saving = false;
+        form.yes.disabled = form.no.disabled = false;
+        form.yes.textContent = "Confirm delete";
       });
-  });
+  }
 
   function fillForm(item) {
     FIELDS.forEach(function (f) { item.form.inputs[f].value = (item.note && item.note[f]) || ""; });
@@ -662,6 +663,7 @@
   // Closing with the Notes button keeps unsaved typing; Cancel throws it away.
   function toggleForm(item) {
     if (!item.form) { createForm(item); setOpen(item, true); item.form.inputs.name.focus(); return; }
+    if (!item.form.saving) askDelete(item.form, false); // reopening never lands on the question
     setOpen(item, item.form.root.hidden);
   }
 
