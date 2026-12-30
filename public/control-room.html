@@ -99,9 +99,9 @@
   }
   .play:hover { background: var(--purple-dark); border-color: var(--purple-dark); }
   .play:focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; }
-  /* The caret points down when the notes are closed and up when they are open. */
-  .caret { margin-left: 7px; vertical-align: 2px; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.15s; }
-  [aria-expanded="true"] > .caret { transform: rotate(180deg); }
+  /* The caret points left when the notes are closed and down when they are open. */
+  .caret { margin-left: 7px; vertical-align: 2px; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transform: rotate(90deg); transition: transform 0.15s; }
+  [aria-expanded="true"] > .caret { transform: none; }
   .log-row [hidden] { display: none; }
   .note-form { background: var(--body); border-radius: 10px; padding: 14px; margin: 8px 0; border: 1px solid var(--edge); }
   .note-from { color: var(--text-dim); font-size: 0.78rem; margin-bottom: 12px; overflow-wrap: anywhere; }
