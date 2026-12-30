@@ -87,8 +87,9 @@
   @media (hover: hover) { .log-row:hover { background: var(--hover); } }
   .log-row > * { flex-shrink: 0; }
   .log-row .text { flex: 1; min-width: 0; color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  /* A long name leaves room for the first words of the note. */
-  .log-row .text b { display: inline-block; max-width: 45%; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; color: var(--text); font-weight: 600; margin-right: 8px; }
+  /* A long name or company is cut off, so the note keeps some room. */
+  .log-row .who { flex: 0 1 auto; max-width: 30%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .log-row .who b { font-weight: 600; }
   /* A purple dot for "follow up needed"; the padding makes it easier to hover. */
   .follow-dot { padding: 6px; margin: -6px; }
   .follow-dot::before { content: ""; display: block; width: 9px; height: 9px; border-radius: 50%; background: var(--purple); }
@@ -145,9 +146,10 @@
   @media (max-width: 480px) {
     .top { padding-left: 16px; padding-right: 16px; }
     .main { padding-left: 12px; padding-right: 12px; }
-    /* Two lines: what happened and when, then the note and its buttons. */
+    /* Two lines: what happened, who and when, then the note and its buttons. */
     .log-row { flex-wrap: wrap; gap: 2px 8px; padding-top: 6px; padding-bottom: 6px; }
     .log-row::after { content: ""; order: 2; flex-basis: 100%; }
+    .log-row .who { flex: 1 1 0; max-width: none; }
     .log-row .time { order: 1; margin-left: auto; }
     .log-row .follow-dot, .log-row .text, .log-row .play, .log-row button.secondary { order: 3; }
     .log-row .play, .log-row button.secondary { padding-top: 4px; padding-bottom: 4px; }
@@ -273,10 +275,13 @@
     return { Authorization: "Bearer " + password, "Content-Type": "application/json" };
   }
 
+  // "Tue 12/29, 19:19", in the time zone of this computer.
   function formatTime(iso) {
-    try {
-      return new Date(iso).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-    } catch (e) { return iso || ""; }
+    var t = new Date(iso);
+    if (isNaN(t)) return iso || "";
+    var two = function (n) { return (n < 10 ? "0" : "") + n; };
+    return ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][t.getDay()] + " " + (t.getMonth() + 1) + "/" + t.getDate() +
+      ", " + two(t.getHours()) + ":" + two(t.getMinutes());
   }
 
   function playChime() {
@@ -415,7 +420,8 @@
   function createItem(p) {
     var item = { id: p.id, page: p.page || "", note: null, root: el("div", "log-item"), form: null };
     var row = el("div", "log-row");
-    row.appendChild(el("span", "badge " + (p.wasAvailable ? "hit" : "miss"), p.wasAvailable ? "answered" : "missed — you were away"));
+    row.appendChild(el("span", "badge " + (p.wasAvailable ? "hit" : "miss"), p.wasAvailable ? "answered" : "missed"));
+    item.who = el("span", "who");
     item.text = el("span", "text");
     item.flag = el("span", "follow-dot");
     item.flag.title = "Follow up needed";
@@ -435,6 +441,7 @@
       toggleForm(item);
     });
     row.appendChild(item.flag);
+    row.appendChild(item.who);
     row.appendChild(item.text);
     row.appendChild(el("span", "time", formatTime(p.timestamp)));
     row.appendChild(item.play);
@@ -444,16 +451,18 @@
     return item;
   }
 
-  // The row stays one line: who it was and the first words of the note, which
-  // the page cuts off with "..." where the space ends. With no note, or one
-  // that holds only a link or a status, it shows the page they clicked on.
+  // The row stays one line: name, company and the first words of the note,
+  // cut off with "..." where the space ends. With no note, or one that holds
+  // only a link or a status, it shows the page they clicked on.
   function showNote(item) {
     var note = item.note || {};
     var who = note.name || note.company || note.email || "";
     var words = (note.notes || "").slice(0, 300).replace(/\s+/g, " ").trim();
-    item.text.textContent = "";
-    if (who) item.text.appendChild(el("b", "", who));
-    item.text.appendChild(document.createTextNode(words || (who ? "" : item.page)));
+    item.who.textContent = "";
+    item.who.hidden = !who;
+    if (who) item.who.appendChild(el("b", "", who));
+    if (note.name && note.company) item.who.appendChild(document.createTextNode(", " + note.company));
+    item.text.textContent = words || (who ? "" : item.page);
     item.flag.hidden = note.status !== "follow_up";
     var recording = httpsLink(note.recording);
     item.play.hidden = !recording;
