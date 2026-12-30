@@ -1,8 +1,11 @@
 // Turns alerts on and off for one phone or computer, from public/phone.html. Turning them on takes the control room password. After
 // that a phone is known by its own push address, which only it and we have, so
-// the app never has to keep the password.
+// the app never has to keep the password. The control room, which has it, can
+// list the devices by name and test them all.
 const { claimOnce, getAvailability, kvConfigured, listTalkNowPings } = require("../lib/kv.js");
-const { addPhone, findPhone, pageName, removePhone, sendTest, signingKey, validSubscription } = require("../lib/phone-alerts.js");
+const {
+  addPhone, deviceName, findPhone, listDevices, namePhone, pageName, removePhone, sendTest, signingKey, testAll, validSubscription,
+} = require("../lib/phone-alerts.js");
 
 // Only in the Authorization header, never in the URL.
 function isAuthorized(req) {
@@ -41,17 +44,34 @@ module.exports = async (req, res) => {
     }
 
     const { action, subscription, endpoint, computer } = req.body || {};
+    const name = deviceName(req.headers["user-agent"], computer === true);
 
-    if (action === "on") {
-      if (!isAuthorized(req)) {
-        res.status(401).json({ error: "Unauthorized" });
+    if (["on", "list", "test-all"].includes(action) && !isAuthorized(req)) {
+      res.status(401).json({ error: "Unauthorized" });
+      return;
+    }
+
+    if (action === "list") {
+      res.status(200).json({ devices: await listDevices() });
+      return;
+    }
+
+    if (action === "test-all") {
+      if (!(await claimOnce("phone:test", 5))) {
+        res.status(429).json({ error: "Too many requests" });
         return;
       }
+      const results = await testAll();
+      res.status(200).json({ ...results, devices: await listDevices() });
+      return;
+    }
+
+    if (action === "on") {
       if (!validSubscription(subscription)) {
         res.status(400).json({ error: "Not a phone address we can use" });
         return;
       }
-      await addPhone(subscription, computer === true);
+      await addPhone(subscription, computer === true, name);
       res.status(200).json(await statusFor(subscription));
       return;
     }
@@ -59,6 +79,7 @@ module.exports = async (req, res) => {
     const phone = typeof endpoint === "string" ? await findPhone(endpoint) : null;
 
     if (action === "status") {
+      await namePhone(phone, name);
       res.status(200).json(await statusFor(phone));
     } else if (action === "off") {
       if (phone) await removePhone(endpoint);
@@ -69,7 +90,7 @@ module.exports = async (req, res) => {
       } else if (!(await claimOnce("phone:test", 5))) {
         res.status(429).json({ error: "Too many requests" });
       } else {
-        res.status(200).json({ sent: await sendTest(phone) });
+        res.status(200).json({ sent: (await sendTest(phone)) === "sent" });
       }
     } else {
       res.status(400).json({ error: "Unknown action" });
