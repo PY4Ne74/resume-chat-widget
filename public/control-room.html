@@ -247,7 +247,7 @@
   </div>
   <dl class="stats" id="stats">
     <div><dt>On the site now</dt><dd class="none" data-stat="now">Not available</dd></div>
-    <div><dt>Visitors today</dt><dd class="none" data-stat="visitors">Not available</dd><dd class="note" id="compare"></dd></div>
+    <div><dt>Visitors today</dt><dd class="none" data-stat="visitors">Not available</dd><dd class="note" id="countNote"></dd></div>
     <div><dt>Talk now, answered</dt><dd class="none" data-stat="answered">Not available</dd></div>
     <div><dt>AI chats started</dt><dd class="none" data-stat="chats">Not available</dd></div>
   </dl>
@@ -826,11 +826,7 @@
       dd.textContent = known ? n.toLocaleString("en-US") : "Not available";
       dd.classList.toggle("none", !known);
     });
-    var note = "";
-    if (stats && stats.since === "today") note = "Counting started today";
-    else if (stats && stats.since === "yesterday") note = "First comparison tomorrow";
-    else if (stats && typeof stats.yesterday === "number") note = stats.yesterday.toLocaleString("en-US") + " by this time yesterday";
-    document.getElementById("compare").textContent = note;
+    document.getElementById("countNote").textContent = stats && stats.startedToday ? "Counting started today" : "";
   }
 
   function loadStats() {
