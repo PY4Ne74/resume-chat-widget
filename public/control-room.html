@@ -73,7 +73,7 @@
   .alerts-help { flex-basis: 100%; background: var(--dark); border-radius: 10px; padding: 14px 16px; font-size: 0.9rem; line-height: 1.5; color: var(--dark-soft); }
   .alerts-help p { margin: 0 0 8px; }
   .alerts-help b { color: var(--on-black); }
-  .alerts [hidden], .alerts-help[hidden] { display: none; }
+  .alerts [hidden], .alerts[hidden], .alerts-help[hidden] { display: none; }
 
   .toggle { position: relative; width: 52px; height: 30px; flex-shrink: 0; }
   .toggle input { opacity: 0; width: 0; height: 0; }
@@ -365,6 +365,17 @@
       <button class="secondary" id="alertsCopy">Copy the link</button>
     </div>
   </div>
+
+  <div class="alerts" id="claudeBox" data-on="1" hidden>
+    <div class="status-left">
+      <span class="dot"></span>
+      <div role="status">
+        <strong>Claude can move this switch when you ask</strong>
+        <div class="status-sub" id="claudeSub"></div>
+      </div>
+    </div>
+    <div class="alerts-buttons"><button class="secondary" id="claudeOff">Turn off</button></div>
+  </div>
   </div></div>
 
   <div class="main"><div class="inner">
@@ -520,6 +531,9 @@
       : status.available
       ? "Visitors see a live \"Talk now\" option"
       : "Visitors won't see a live-call option";
+    if (status.by === "claude" && !call) {
+      statusSub.textContent += ". Claude turned it " + (status.available ? "on " : "off ") + sinceWhen(status.updatedAt) + ".";
+    }
   }
 
   // "at 07:41", or with the day when that was not today.
@@ -1553,8 +1567,31 @@
   });
 
   alertsRetry.addEventListener("click", loadAlerts);
+
+  // ---- Claude, which can move the switch when Rob asks it to (api/claude.js) ----
+  // Nothing shows unless he has connected it in Claude.
+  var claudeBox = document.getElementById("claudeBox");
+  var claudeSub = document.getElementById("claudeSub");
+  var claudeOff = document.getElementById("claudeOff");
+  function askClaude(method) {
+    return fetch("/api/claude?part=connection", { method: method, headers: authHeaders() })
+      .then(function (r) { if (!r.ok) throw new Error("no answer"); return r.json(); })
+      .then(function (data) {
+        claudeBox.hidden = !data.since;
+        if (data.since) claudeSub.textContent = "Connected " + new Date(data.since).toLocaleDateString("en-US", { month: "short", day: "numeric" }) + ", for the switch only.";
+      });
+  }
+  function loadClaude() {
+    if (!claudeOff.disabled) askClaude("GET").catch(function () { /* the next check is a minute away */ });
+  }
+  claudeOff.addEventListener("click", function () {
+    claudeOff.disabled = true;
+    askClaude("DELETE")
+      .catch(function () { claudeSub.textContent = "That didn't work, so Claude is still connected. Try again in a moment."; })
+      .then(function () { claudeOff.disabled = false; });
+  });
   // Coming back from turning them on in another tab or icon.
-  document.addEventListener("visibilitychange", function () { if (!document.hidden && app.style.display !== "none") { loadAlerts(); loadAvailability(); } });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && app.style.display !== "none") { loadAlerts(); loadClaude(); loadAvailability(); } });
 
   function showApp() {
     loginBox.style.display = "none";
@@ -1576,7 +1613,8 @@
     loadStats();
     clearInterval(statsTimer);
     loadAlerts();
-    statsTimer = setInterval(function () { loadStats(); loadAlerts(); }, 60000);
+    loadClaude();
+    statsTimer = setInterval(function () { loadStats(); loadAlerts(); loadClaude(); }, 60000);
   }
 
   function showLogin(message) {
@@ -1596,7 +1634,7 @@
     showApp();
   });
   passwordInput.addEventListener("keydown", function (e) { if (e.key === "Enter") loginBtn.click(); });
-  refreshBtn.addEventListener("click", function () { poll(); loadNoted(); loadStats(); loadAlerts(); });
+  refreshBtn.addEventListener("click", function () { poll(); loadNoted(); loadStats(); loadAlerts(); loadClaude(); });
 
   if (password) showApp();
 })();

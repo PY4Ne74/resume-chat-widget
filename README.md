@@ -100,3 +100,12 @@ notes and AI chats on the contact with exactly the same email, and records a
 Talk now click on a known contact. Contacts are never created. Knowing visitors
 also needs the website to send HubSpot's visitor ID to `api/site-visitor.js`
 and, on a click, to `api/talk-now.js`; the ID is never stored or logged.
+
+## Asking Claude to move the Talk now switch (optional)
+
+In Claude, add a custom connector with the address
+`https://resume-chat-widget.vercel.app/claude` and approve it with the control
+room password. Claude can then read the switch and move it when asked, and
+reaches nothing else. The control room shows when Claude is connected and has
+the button to turn it off. `vercel.json` routes these addresses to
+`api/claude.js`.

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/claude", "destination": "/api/claude?part=mcp" },
+    { "source": "/claude/authorize", "destination": "/api/claude?part=authorize" },
+    { "source": "/claude/token", "destination": "/api/claude?part=token" },
+    { "source": "/claude/register", "destination": "/api/claude?part=register" },
+    { "source": "/.well-known/oauth-protected-resource", "destination": "/api/claude?part=resource" },
+    { "source": "/.well-known/oauth-protected-resource/claude", "destination": "/api/claude?part=resource" },
+    { "source": "/.well-known/oauth-authorization-server", "destination": "/api/claude?part=server" }
+  ]
+}
