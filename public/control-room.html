@@ -79,6 +79,14 @@
   .notif-actions { display: flex; gap: 10px; }
   .notif-actions button { width: auto; padding: 10px 18px; }
 
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--body); border-radius: 12px; overflow: hidden; margin: 0 0 20px; }
+  .stats div { background: var(--card); padding: 14px 18px 15px; }
+  .stats dt { color: var(--text-dim); font-size: 0.8rem; }
+  .stats dd { margin: 3px 0 0; font-size: 1.7rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
+  .stats dd.none { color: var(--text-dim); font-size: 0.85rem; font-weight: 400; letter-spacing: 0; line-height: 2.4; }
+  .toolbar .out { flex-shrink: 0; color: var(--purple); background: var(--card); border: 1px solid var(--edge); border-radius: 10px; padding: 6px 14px; font-size: 0.82rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
+  .toolbar .out:hover { border-color: var(--purple); }
+  .toolbar .out:focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; }
   .toolbar { display: flex; align-items: center; justify-content: space-between; margin: 24px 0 10px; }
   .log-list { background: var(--card); border-radius: 12px; overflow: hidden; }
   .log-item { display: flow-root; font-size: 0.85rem; }
@@ -145,6 +153,8 @@
     .log-row .play span { display: none; }
   }
   @media (max-width: 480px) {
+    .stats { grid-template-columns: 1fr 1fr; }
+    .stats div { padding-left: 14px; padding-right: 14px; }
     .top { padding-left: 16px; padding-right: 16px; }
     .main { padding-left: 12px; padding-right: 12px; }
     /* Two lines: what happened, who and when, then the note and its buttons. */
@@ -223,6 +233,17 @@
   </div>
 
   <div class="toolbar">
+    <h1>Your website today</h1>
+    <a class="out" href="https://analytics.google.com/" target="_blank" rel="noopener noreferrer">Open Google Analytics</a>
+  </div>
+  <dl class="stats" id="stats">
+    <div><dt>On the site now</dt><dd class="none" data-stat="now">Not available</dd></div>
+    <div><dt>Visitors today</dt><dd class="none" data-stat="visitors">Not available</dd></div>
+    <div><dt>Talk now, answered</dt><dd class="none" data-stat="answered">Not available</dd></div>
+    <div><dt>AI chats started</dt><dd class="none" data-stat="chats">Not available</dd></div>
+  </dl>
+
+  <div class="toolbar">
     <h1>Recent activity</h1>
     <button class="secondary" id="refreshBtn">Refresh</button>
   </div>
@@ -258,6 +279,7 @@
 
   var password = sessionStorage.getItem(STORAGE_KEY) || "";
   var pollTimer = null;
+  var statsTimer = null;
   var lastSeenId = parseInt(localStorage.getItem(SEEN_KEY) || "0", 10);
 
   function authHeaders() {
@@ -787,6 +809,23 @@
       .catch(function () {});
   }
 
+  // A number that couldn't be read says so. It never shows as zero.
+  function showStats(stats) {
+    [].forEach.call(document.querySelectorAll("#stats dd"), function (dd) {
+      var n = stats ? stats[dd.getAttribute("data-stat")] : null;
+      var known = typeof n === "number" && isFinite(n);
+      dd.textContent = known ? n.toLocaleString("en-US") : "Not available";
+      dd.classList.toggle("none", !known);
+    });
+  }
+
+  function loadStats() {
+    fetch("/api/control-room-stats", { headers: authHeaders() })
+      .then(function (r) { if (!r.ok) throw new Error("no stats"); return r.json(); })
+      .then(showStats)
+      .catch(function () { showStats(null); });
+  }
+
   function showApp() {
     loginBox.style.display = "none";
     app.style.display = "block";
@@ -802,6 +841,9 @@
     loadNoted();
     if (pollTimer) clearInterval(pollTimer);
     pollTimer = setInterval(poll, 1500);
+    loadStats();
+    clearInterval(statsTimer);
+    statsTimer = setInterval(loadStats, 30000);
   }
 
   function showLogin(message) {
@@ -809,6 +851,7 @@
     loginBox.style.display = "block";
     loginError.textContent = message || "";
     if (pollTimer) clearInterval(pollTimer);
+    clearInterval(statsTimer);
   }
 
   loginBtn.addEventListener("click", function () {
