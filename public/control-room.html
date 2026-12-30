@@ -84,6 +84,8 @@
   .stats dt { color: var(--text-dim); font-size: 0.8rem; }
   .stats dd { margin: 3px 0 0; font-size: 1.7rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
   .stats dd.none { color: var(--text-dim); font-size: 0.85rem; font-weight: 400; letter-spacing: 0; line-height: 2.4; }
+  .outs { display: flex; }
+  .toolbar .out + .out { margin-left: 8px; }
   .toolbar .out { flex-shrink: 0; color: var(--purple); background: var(--card); border: 1px solid var(--edge); border-radius: 10px; padding: 6px 14px; font-size: 0.82rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
   .toolbar .out:hover { border-color: var(--purple); }
   .toolbar .out:focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; }
@@ -153,6 +155,9 @@
     .log-row .play span { display: none; }
   }
   @media (max-width: 480px) {
+    .toolbar { flex-wrap: wrap; }
+    .outs { width: 100%; margin-top: 10px; }
+    .toolbar .out { flex-grow: 1; padding: 8px 10px; text-align: center; }
     .stats { grid-template-columns: 1fr 1fr; }
     .stats div { padding-left: 14px; padding-right: 14px; }
     .top { padding-left: 16px; padding-right: 16px; }
@@ -234,7 +239,10 @@
 
   <div class="toolbar">
     <h1>Your website today</h1>
-    <a class="out" href="https://analytics.google.com/" target="_blank" rel="noopener noreferrer">Open Google Analytics</a>
+    <div class="outs">
+      <a class="out" href="https://analytics.google.com/" target="_blank" rel="noopener noreferrer">Open Google Analytics</a>
+      <a class="out" href="https://app.hubspot.com/contacts/51973217/objects/0-1/views/79864935/list" target="_blank" rel="noopener noreferrer">Open HubSpot</a>
+    </div>
   </div>
   <dl class="stats" id="stats">
     <div><dt>On the site now</dt><dd class="none" data-stat="now">Not available</dd></div>
