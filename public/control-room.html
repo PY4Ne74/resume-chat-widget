@@ -10,7 +10,7 @@
     color-scheme: light;
     --black:#000; --on-black:#F5F4FA; --on-black-dim:#A9A6B8; --purple-on-black:#8F6BFF;
     --body:#E9E7EE; --card:#FFF; --text:#15131C; --text-dim:#5D596B; --purple:#6440D8; --purple-dark:#5330C4;
-    --edge:#CDC9D8; --hairline:#E9E7EE; --red:#B81F2B;
+    --edge:#CDC9D8; --stripe:#F4F2F8; --red:#B81F2B;
   }
   * { box-sizing: border-box; }
   body {
@@ -22,15 +22,16 @@
   .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
   .brand svg { width: 40px; height: 37px; flex-shrink: 0; }
   .brand span { font: 600 1.25rem/1 Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; letter-spacing: 0.2em; margin-right: -0.2em; text-transform: uppercase; }
-  .login-box .brand { justify-content: center; }
-  .top h1 { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; }
+  .login-box .brand { justify-content: center; margin-bottom: 0; }
+  .top h1, .login-box h1 { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; }
   .top .sub { color: var(--on-black-dim); margin: 8px 0 0; }
   .inner { max-width: 900px; margin: 0 auto; }
   .main { padding: 16px 24px 32px; }
   .card { background: var(--card); border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; }
   .sub { color: var(--text-dim); font-size: 0.85rem; line-height: 1.5; margin: 0; }
   .login-box .inner { max-width: 360px; }
-  .login-box .top { padding-top: 32px; text-align: center; }
+  .login-box .top { padding-top: 28px; padding-bottom: 28px; }
+  .login-box h1 { margin-bottom: 14px; text-align: center; }
   #loginError { color: var(--red); }
   #loginError:not(:empty) { margin-top: 12px; }
   input[type="password"] {
@@ -79,12 +80,18 @@
   .notif-actions button { width: auto; padding: 10px 18px; }
 
   .toolbar { display: flex; align-items: center; justify-content: space-between; margin: 24px 0 10px; }
-  .log-list { background: var(--card); border-radius: 12px; padding: 4px 18px; }
-  .log-item { border-top: 1px solid var(--hairline); padding: 12px 0; font-size: 0.85rem; }
-  .log-item:first-child { border-top: 0; }
+  .log-list { background: var(--card); border-radius: 12px; overflow: hidden; }
+  .log-item { padding: 7px 18px; font-size: 0.85rem; }
+  .log-item:nth-child(even) { background: var(--stripe); }
   .log-row { display: flex; align-items: center; gap: 12px; }
-  .log-main { flex: 1; min-width: 0; }
-  .log-row .page { color: var(--text-dim); overflow-wrap: anywhere; margin-left: 10px; }
+  .log-row > * { flex-shrink: 0; }
+  .log-row .text { flex: 1; min-width: 0; color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .log-row .text.has-note { cursor: pointer; }
+  /* A long name leaves room for the first words of the note. */
+  .log-row .text b { display: inline-block; max-width: 45%; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; color: var(--text); font-weight: 600; margin-right: 8px; }
+  /* A purple dot for "follow up needed"; the padding makes it easier to hover. */
+  .follow-dot { padding: 6px; margin: -6px; }
+  .follow-dot::before { content: ""; display: block; width: 9px; height: 9px; border-radius: 50%; background: var(--purple); }
   .log-row .time { color: var(--text-dim); font-size: 0.75rem; white-space: nowrap; }
   .play {
     display: inline-flex; align-items: center; gap: 6px; background: var(--purple); color: #FFF; border: 1px solid var(--purple);
@@ -92,11 +99,12 @@
   }
   .play:hover { background: var(--purple-dark); border-color: var(--purple-dark); }
   .play:focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; }
-  .play[hidden] { display: none; }
-  .note-summary { margin-top: 9px; line-height: 1.5; }
-  .note-who { font-weight: 600; margin-right: 8px; overflow-wrap: anywhere; }
-  .note-text { color: var(--text-dim); margin-top: 3px; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .note-form { background: var(--body); border-radius: 10px; padding: 14px; margin-top: 12px; }
+  /* The caret points down when the notes are closed and up when they are open. */
+  .caret { margin-left: 7px; vertical-align: 2px; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.15s; }
+  [aria-expanded="true"] > .caret { transform: rotate(180deg); }
+  .log-row [hidden] { display: none; }
+  .note-form { background: var(--body); border-radius: 10px; padding: 14px; margin: 8px 0; border: 1px solid var(--edge); }
+  .note-from { color: var(--text-dim); font-size: 0.78rem; margin-bottom: 12px; overflow-wrap: anywhere; }
   .note-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .note-grid label { display: block; color: var(--text-dim); font-size: 0.78rem; font-weight: 600; }
   .note-grid .wide { grid-column: 1 / -1; }
@@ -114,20 +122,26 @@
   .badge { display: inline-block; font-size: 0.68rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.04em; }
   .badge.hit { background: #ECE6FB; color: #5330C4; }
   .badge.miss { background: #FBE9EA; color: var(--red); }
-  .badge.follow_up { background: var(--text); color: #FFF; }
-  .badge.no_follow_up { background: var(--body); color: var(--text-dim); }
   .empty { color: var(--text-dim); text-align: center; padding: 36px 0; }
   .perm-hint { color: var(--text-dim); font-size: 0.8rem; line-height: 1.5; margin: 12px 0 0; }
   .perm-hint:empty { display: none; }
+  @media (max-width: 800px) {
+    .log-row .play { padding-left: 11px; padding-right: 11px; }
+    .log-row .play span { display: none; }
+  }
   @media (max-width: 480px) {
     .top { padding-left: 16px; padding-right: 16px; }
     .main { padding-left: 12px; padding-right: 12px; }
-    .log-row { flex-wrap: wrap; }
-    .log-main { flex-basis: 100%; }
-    .log-row .time { flex: 1; }
+    /* Two lines: what happened and when, then the note and its buttons. */
+    .log-item { padding-top: 6px; padding-bottom: 6px; }
+    .log-row { flex-wrap: wrap; gap: 2px 8px; }
+    .log-row::after { content: ""; order: 2; flex-basis: 100%; }
+    .log-row .time { order: 1; margin-left: auto; }
+    .log-row .follow-dot, .log-row .text, .log-row .play, .log-row button.secondary { order: 3; }
+    .log-row .play, .log-row button.secondary { padding-top: 4px; padding-bottom: 4px; }
     .note-grid { grid-template-columns: minmax(0, 1fr); }
   }
-  @media (prefers-reduced-motion: reduce) { .notif-banner { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .notif-banner { animation: none; } .caret { transition: none; } }
 </style>
 </head>
 <body>
@@ -138,10 +152,10 @@
       <svg viewBox="52 60 152 142" aria-hidden="true"><path d="M82 62H174A28 28 0 0 1 202 90V140A28 28 0 0 1 174 168H126L88 200V168H82A28 28 0 0 1 54 140V90A28 28 0 0 1 82 62Z" fill="#F5F4FA"/><path d="M138 76L100 122H126L116 156L156 108H130Z" fill="#8F6BFF"/></svg>
       <span>Pásale</span>
     </div>
-    <h1>Control Room</h1>
   </div></div>
   <div class="main"><div class="inner">
     <div class="card">
+      <h1>Control Room</h1>
       <input type="password" id="passwordInput" placeholder="Password" aria-label="Password" />
       <button id="loginBtn">Enter</button>
       <p class="sub" id="loginError"></p>
@@ -345,61 +359,73 @@
     } catch (e) { return ""; }
   }
 
+  function createIcon(className, width, height, path, fill) {
+    var ns = "http://www.w3.org/2000/svg";
+    var icon = document.createElementNS(ns, "svg");
+    icon.setAttribute("class", className);
+    icon.setAttribute("width", width);
+    icon.setAttribute("height", height);
+    icon.setAttribute("viewBox", "0 0 " + width + " " + height);
+    icon.setAttribute("aria-hidden", "true");
+    var shape = document.createElementNS(ns, "path");
+    shape.setAttribute("d", path);
+    shape.setAttribute("fill", fill);
+    icon.appendChild(shape);
+    return icon;
+  }
+
   function createPlay() {
     var link = el("a", "play");
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     link.setAttribute("aria-label", "Play the recording in a new tab");
-    var ns = "http://www.w3.org/2000/svg";
-    var icon = document.createElementNS(ns, "svg");
-    icon.setAttribute("width", "10");
-    icon.setAttribute("height", "12");
-    icon.setAttribute("viewBox", "0 0 10 12");
-    icon.setAttribute("aria-hidden", "true");
-    var shape = document.createElementNS(ns, "path");
-    shape.setAttribute("d", "M1 1l8 5-8 5z");
-    shape.setAttribute("fill", "#FFF");
-    icon.appendChild(shape);
-    link.appendChild(icon);
-    link.appendChild(document.createTextNode("Play"));
+    link.appendChild(createIcon("", 10, 12, "M1 1l8 5-8 5z", "currentColor"));
+    link.appendChild(el("span", "", "Play"));
     return link;
   }
 
   function createItem(p) {
-    var item = { id: p.id, note: null, root: el("div", "log-item"), form: null };
+    var item = { id: p.id, page: p.page || "", note: null, root: el("div", "log-item"), form: null };
     var row = el("div", "log-row");
-    var main = el("div", "log-main");
-    main.appendChild(el("span", "badge " + (p.wasAvailable ? "hit" : "miss"), p.wasAvailable ? "answered live" : "missed — you were away"));
-    main.appendChild(el("span", "page", p.page || ""));
+    row.appendChild(el("span", "badge " + (p.wasAvailable ? "hit" : "miss"), p.wasAvailable ? "answered live" : "missed — you were away"));
+    item.text = el("span", "text");
+    item.text.addEventListener("click", function () { if (item.note) toggleForm(item); });
+    item.flag = el("span", "follow-dot");
+    item.flag.title = "Follow up needed";
+    item.flag.setAttribute("role", "img");
+    item.flag.setAttribute("aria-label", "Follow up needed");
+    item.play = createPlay();
     item.button = el("button", "secondary", "Notes");
     item.button.type = "button";
     item.button.setAttribute("aria-expanded", "false");
+    item.button.appendChild(createIcon("caret", 10, 6, "M1 1l4 4 4-4", "none"));
     item.button.addEventListener("click", function () { toggleForm(item); });
-    row.appendChild(main);
+    row.appendChild(item.flag);
+    row.appendChild(item.text);
     row.appendChild(el("span", "time", formatTime(p.timestamp)));
-    item.play = createPlay();
     row.appendChild(item.play);
     row.appendChild(item.button);
-    item.summary = el("div", "note-summary");
     item.root.appendChild(row);
-    item.root.appendChild(item.summary);
-    showSummary(item);
+    showNote(item);
     return item;
   }
 
-  function showSummary(item) {
-    var note = item.note;
-    var recording = note ? httpsLink(note.recording) : "";
+  // The row stays one line: who it was and the first words of the note, which
+  // the page cuts off with "..." where the space ends. With no note, or one
+  // that holds only a link or a status, it shows the page they clicked on.
+  function showNote(item) {
+    var note = item.note || {};
+    var who = note.name || note.company || note.email || "";
+    var words = (note.notes || "").slice(0, 300).replace(/\s+/g, " ").trim();
+    item.text.textContent = "";
+    item.text.classList.toggle("has-note", !!item.note);
+    if (who) item.text.appendChild(el("b", "", who));
+    item.text.appendChild(document.createTextNode(words || (who ? "" : item.page)));
+    item.flag.hidden = note.status !== "follow_up";
+    var recording = httpsLink(note.recording);
     item.play.hidden = !recording;
     if (recording) item.play.href = recording;
     else item.play.removeAttribute("href");
-    item.summary.textContent = "";
-    item.summary.hidden = !note;
-    if (!note) return;
-    var who = [note.name, note.company, note.email].filter(Boolean).join(" · ");
-    if (who) item.summary.appendChild(el("span", "note-who", who));
-    if (STATUS_LABELS[note.status]) item.summary.appendChild(el("span", "badge " + note.status, STATUS_LABELS[note.status]));
-    if (note.notes) item.summary.appendChild(el("div", "note-text", note.notes));
   }
 
   function addField(grid, form, name, label, input, wide) {
@@ -448,6 +474,7 @@
     actions.appendChild(form.save);
     actions.appendChild(cancel);
     actions.appendChild(form.message);
+    if (item.page) form.root.appendChild(el("div", "note-from", "From: " + item.page));
     form.root.appendChild(grid);
     form.root.appendChild(actions);
     cancel.addEventListener("click", function () { if (!form.saving) { fillForm(item); setOpen(item, false); renderLog(); } });
@@ -468,7 +495,6 @@
 
   function setOpen(item, open) {
     item.form.root.hidden = !open;
-    item.summary.hidden = open || !item.note;
     item.button.setAttribute("aria-expanded", String(open));
   }
 
@@ -504,10 +530,9 @@
         if (data.note) noted[item.id] = Object.assign({}, item.ping, { note: data.note });
         else delete noted[item.id];
         item.note = data.note;
-        showSummary(item);
+        showNote(item);
         // Anything typed while it was saving stays in the open form.
         if (FIELDS.every(function (f) { return form.inputs[f].value === sent[f]; })) { fillForm(item); setOpen(item, false); }
-        else item.summary.hidden = true;
         renderLog();
       })
       .catch(function () { form.message.textContent = "That didn't save. Your notes are still here, so try again."; })
@@ -538,11 +563,8 @@
       item.ping = p;
       if (JSON.stringify(item.note) !== JSON.stringify(p.note || null)) {
         item.note = p.note || null;
-        showSummary(item);
-        if (item.form) {
-          if (clean && !item.form.saving) fillForm(item);
-          item.summary.hidden = !item.form.root.hidden || !item.note;
-        }
+        showNote(item);
+        if (item.form && clean && !item.form.saving) fillForm(item);
       }
       // Moving an element would drop the cursor, so only place it if needed.
       if (item.root.parentNode !== logList || item.root.nextSibling !== next) logList.insertBefore(item.root, next);
