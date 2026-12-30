@@ -120,11 +120,17 @@
   .note-actions button:disabled { opacity: 0.6; cursor: default; }
   .note-actions button.danger { margin-left: auto; color: var(--red); }
   .note-actions button.danger:hover { border-color: var(--red); }
-  .note-actions button.danger-solid { background: var(--red); border-color: var(--red); }
-  .delete-ask { flex-wrap: wrap; border-top: 1px solid var(--edge); padding-top: 12px; font-size: 0.85rem; line-height: 1.4; }
-  .delete-ask p { flex: 1 1 220px; margin: 0; color: var(--text-dim); }
-  .delete-ask b { display: block; color: var(--text); }
-  .note-form [hidden] { display: none; }
+  .delete-box { width: min(340px, calc(100vw - 40px)); padding: 0; border: 0; border-radius: 14px; background: var(--card); color: var(--text); box-shadow: 0 18px 50px rgba(0,0,0,0.35); }
+  .delete-box::backdrop { background: rgba(0,0,0,0.55); }
+  .delete-box > div { padding: 22px 22px 20px; }
+  .delete-box p { margin: 6px 0 0; color: var(--text-dim); font-size: 0.92rem; line-height: 1.45; }
+  .delete-box .problem { color: var(--red); }
+  .delete-box .problem:empty { display: none; }
+  .delete-buttons { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+  .delete-buttons button, .delete-buttons button.secondary { width: auto; padding: 9px 18px; font-size: 0.88rem; }
+  .delete-buttons .danger-solid { background: var(--red); border-color: var(--red); }
+  .delete-buttons .danger-solid:hover { background: #9C1822; border-color: #9C1822; }
+  .delete-buttons button:disabled { opacity: 0.6; cursor: default; }
   .note-message { color: var(--red); font-size: 0.8rem; }
   .badge { display: inline-block; font-size: 0.68rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.04em; }
   .badge.hit { background: #ECE6FB; color: #5330C4; }
@@ -146,6 +152,8 @@
     .log-row .follow-dot, .log-row .text, .log-row .play, .log-row button.secondary { order: 3; }
     .log-row .play, .log-row button.secondary { padding-top: 4px; padding-bottom: 4px; }
     .note-grid { grid-template-columns: minmax(0, 1fr); }
+    .note-actions { gap: 8px; }
+    .note-actions button, .note-actions button.secondary { padding-left: 14px; padding-right: 14px; }
   }
   @media (prefers-reduced-motion: reduce) { .notif-banner { animation: none; } .caret { transition: none; } }
 </style>
@@ -217,6 +225,16 @@
   </div></div>
 </div>
 
+<dialog id="deleteBox" class="delete-box" aria-labelledby="deleteTitle" aria-describedby="deleteText"><div>
+  <h1 id="deleteTitle">Are you sure?</h1>
+  <p id="deleteText">This cannot be undone.</p>
+  <p class="problem" id="deleteProblem" role="alert"></p>
+  <div class="delete-buttons">
+    <button type="button" class="secondary" id="deleteCancel" autofocus>Cancel</button>
+    <button type="button" class="danger-solid" id="deleteConfirm">Delete</button>
+  </div>
+</div></dialog>
+
 <script>
 (function () {
   // ---- CONFIG: same Meet link used in widget/talk-now-widget.html ----
@@ -242,6 +260,10 @@
   var joinRoomBtn = document.getElementById("joinRoomBtn");
   var logList = document.getElementById("logList");
   var refreshBtn = document.getElementById("refreshBtn");
+  var deleteBox = document.getElementById("deleteBox");
+  var deleteProblem = document.getElementById("deleteProblem");
+  var deleteCancel = document.getElementById("deleteCancel");
+  var deleteConfirm = document.getElementById("deleteConfirm");
 
   var password = sessionStorage.getItem(STORAGE_KEY) || "";
   var pollTimer = null;
@@ -253,7 +275,7 @@
 
   function formatTime(iso) {
     try {
-      return new Date(iso).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", second: "2-digit" });
+      return new Date(iso).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
     } catch (e) { return iso || ""; }
   }
 
@@ -393,7 +415,7 @@
   function createItem(p) {
     var item = { id: p.id, page: p.page || "", note: null, root: el("div", "log-item"), form: null };
     var row = el("div", "log-row");
-    row.appendChild(el("span", "badge " + (p.wasAvailable ? "hit" : "miss"), p.wasAvailable ? "answered live" : "missed — you were away"));
+    row.appendChild(el("span", "badge " + (p.wasAvailable ? "hit" : "miss"), p.wasAvailable ? "answered" : "missed — you were away"));
     item.text = el("span", "text");
     item.flag = el("span", "follow-dot");
     item.flag.title = "Follow up needed";
@@ -485,17 +507,13 @@
     actions.appendChild(form.save);
     actions.appendChild(cancel);
     actions.appendChild(form.message);
-    var remove = el("button", "secondary danger", "Delete");
+    var remove = el("button", "secondary danger", "Delete entry");
     remove.type = "button";
+    remove.addEventListener("click", function () { if (!form.saving) askDelete(item); });
     actions.appendChild(remove);
-    form.actions = actions;
-    form.remove = remove;
-    form.ask = createDeleteQuestion(item, form);
-    remove.addEventListener("click", function () { if (!form.saving) { askDelete(form, true); form.keep.focus(); } });
     if (item.page) form.root.appendChild(el("div", "note-from", "From: " + item.page));
     form.root.appendChild(grid);
     form.root.appendChild(actions);
-    form.root.appendChild(form.ask);
     cancel.addEventListener("click", function () { if (!form.saving) { fillForm(item); setOpen(item, false); renderLog(); } });
     form.root.addEventListener("submit", function (e) { e.preventDefault(); saveNote(item); });
     item.form = form;
@@ -503,57 +521,53 @@
     fillForm(item);
   }
 
-  // Takes the place of Save and Cancel until it is answered.
-  function createDeleteQuestion(item, form) {
-    var ask = el("div", "note-actions delete-ask");
-    ask.hidden = true;
-    ask.setAttribute("role", "group");
-    ask.setAttribute("aria-label", "Delete this entry?");
-    form.askText = el("p");
-    form.askText.setAttribute("role", "status");
-    form.confirm = el("button", "danger-solid", "Delete entry");
-    form.confirm.type = "button";
-    form.keep = el("button", "secondary", "Keep it");
-    form.keep.type = "button";
-    ask.appendChild(form.askText);
-    ask.appendChild(form.confirm);
-    ask.appendChild(form.keep);
-    form.confirm.addEventListener("click", function () { deleteItem(item); });
-    form.keep.addEventListener("click", function () { if (!form.saving) { askDelete(form, false); form.remove.focus(); } });
-    return ask;
+  // ---- Deleting an entry ----
+  // One pop-up for the whole list. The browser's own dialog keeps the focus
+  // inside it, closes on Escape and gives the focus back afterwards.
+  var deleting = null; // the entry the pop-up is about
+  var deleteBusy = false;
+
+  function askDelete(item) {
+    deleting = item;
+    deleteProblem.textContent = "";
+    deleteBox.showModal();
+    deleteCancel.focus();
   }
 
-  function askDelete(form, open, problem) {
-    form.actions.hidden = open;
-    form.ask.hidden = !open;
-    form.askText.textContent = "";
-    if (!open) return;
-    form.askText.appendChild(el("b", "", problem || "Delete this entry?"));
-    form.askText.appendChild(document.createTextNode(problem ? "The entry is still here, so try again." : "The entry and its notes can't be brought back."));
-  }
+  function closeDelete() { if (!deleteBusy) deleteBox.close(); }
 
-  function deleteItem(item) {
-    var form = item.form;
-    if (form.saving) return;
-    form.saving = true;
-    form.confirm.disabled = form.keep.disabled = true;
-    form.confirm.textContent = "Deleting...";
+  deleteCancel.addEventListener("click", closeDelete);
+  deleteBox.addEventListener("click", function (e) { if (e.target === deleteBox) closeDelete(); }); // outside the box
+  deleteBox.addEventListener("cancel", function (e) { if (deleteBusy) e.preventDefault(); }); // Escape
+
+  deleteConfirm.addEventListener("click", function () {
+    var item = deleting;
+    if (deleteBusy || !item || item.form.saving) return;
+    deleteBusy = item.form.saving = true;
+    deleteConfirm.disabled = deleteCancel.disabled = true;
+    deleteConfirm.textContent = "Deleting...";
+    deleteProblem.textContent = "";
     fetch("/api/talk-now-notes?id=" + item.id, { method: "DELETE", headers: authHeaders() })
       .then(function (r) {
-        if (r.status === 401) { showLogin("Session expired — log in again."); throw new Error("unauthorized"); }
+        if (r.status === 401) { deleteBox.close(); showLogin("Session expired — log in again."); return; }
         if (!r.ok) throw new Error("not deleted");
         ignoreBefore = requestCount + 1; // a poll already on its way still has the entry
         recent = recent.filter(function (p) { return p.id !== item.id; });
         delete noted[item.id];
         delete items[item.id];
         var near = item.root.nextSibling || item.root.previousSibling;
+        deleteBox.close();
         item.root.remove();
         renderLog();
         ((near && near.querySelector && near.querySelector(".log-row button")) || refreshBtn).focus();
       })
-      .catch(function () { askDelete(form, true, "That didn't delete."); })
-      .then(function () { form.saving = false; form.confirm.disabled = form.keep.disabled = false; form.confirm.textContent = "Delete entry"; });
-  }
+      .catch(function () { deleteProblem.textContent = "That didn't delete. The entry is still here, so try again."; })
+      .then(function () {
+        deleteBusy = item.form.saving = false;
+        deleteConfirm.disabled = deleteCancel.disabled = false;
+        deleteConfirm.textContent = "Delete";
+      });
+  });
 
   function fillForm(item) {
     FIELDS.forEach(function (f) { item.form.inputs[f].value = (item.note && item.note[f]) || ""; });
@@ -572,7 +586,6 @@
   // Closing with the Notes button keeps unsaved typing; Cancel throws it away.
   function toggleForm(item) {
     if (!item.form) { createForm(item); setOpen(item, true); item.form.inputs.name.focus(); return; }
-    if (!item.form.saving) askDelete(item.form, false); // reopening never lands on the question
     setOpen(item, item.form.root.hidden);
   }
 
