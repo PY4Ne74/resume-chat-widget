@@ -11,6 +11,7 @@
     --black:#000; --on-black:#F5F4FA; --on-black-dim:#A9A6B8; --purple-on-black:#8F6BFF;
     --body:#E9E7EE; --card:#FFF; --text:#15131C; --text-dim:#5D596B; --purple:#6440D8; --purple-dark:#5330C4;
     --edge:#CDC9D8; --stripe:#F4F2F8; --hover:#ECE9F3; --red:#B81F2B;
+    --orange:#FF8A1F; --dark-stripe:#1A1822; --dark-edge:#3A3647;
   }
   * { box-sizing: border-box; }
   body {
@@ -85,6 +86,37 @@
   .stats dd { margin: 3px 0 0; font-size: 1.7rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
   .stats dd.none { color: var(--text-dim); font-size: 0.85rem; font-weight: 400; letter-spacing: 0; line-height: 2.4; }
   .outs { display: flex; }
+  /* "See all 12 chats" under the number. Open, the number and its list are one black area. */
+  .stats button { width: auto; margin: 0; padding: 0; background: none; border: 0; border-radius: 4px; color: var(--purple); font: inherit; font-weight: 600; letter-spacing: 0; }
+  .stats button:hover { background: none; text-decoration: underline; text-underline-offset: 3px; }
+  .stats.open { margin-bottom: 0; border-radius: 12px 12px 0 0; }
+  .stats div.dark { background: var(--black); }
+  .dark dt { color: var(--on-black-dim); } .dark dd[data-stat] { color: var(--on-black); } .dark button { color: var(--orange); }
+  .chats { background: var(--black); color: var(--on-black); border-radius: 0 0 12px 12px; margin: 0 0 20px; padding: 16px 0 14px; overflow: hidden; }
+  .chats[hidden], .chats [hidden] { display: none; }
+  .chats-head { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; padding: 0 18px; min-height: 26px; margin-bottom: 7px; }
+  .chats-head h2 { margin: 0; font-size: 0.95rem; }
+  .chats-head p { margin: 0; color: var(--on-black-dim); font-size: 0.8rem; }
+  .pager { display: flex; align-items: center; gap: 8px; margin-left: auto; white-space: nowrap; color: var(--on-black-dim); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+  .chats .pager button { display: flex; align-items: center; justify-content: center; width: 26px; height: 24px; padding: 0; background: none; border: 1px solid var(--text-dim); border-radius: 7px; color: var(--orange); }
+  .chats .pager button:hover { border-color: var(--orange); }
+  .chats .pager button:disabled { color: var(--text-dim); border-color: var(--text-dim); cursor: default; }
+  .pager svg { stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .chat:nth-child(even) { background: var(--dark-stripe); }
+  .chats .chat-row { display: flex; align-items: center; width: 100%; padding: 8px 18px; background: none; border: 0; border-radius: 0; color: var(--on-black); font: inherit; font-size: 0.88rem; font-weight: 400; text-align: left; }
+  @media (hover: hover) { .chats .chat-row:hover { background: #24212F; } }
+  .chat-row .time { flex: none; width: 122px; color: var(--on-black-dim); font-size: 0.75rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .chat-row .first { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chat-row .caret { flex: none; margin-left: 14px; color: var(--orange); }
+  /* A long chat scrolls inside its own box, so the page stays put. */
+  .chat-full { max-height: 330px; overflow-y: auto; margin: 2px 18px 10px; padding: 12px 16px 2px; background: var(--dark-stripe); border: 1px solid var(--dark-edge); border-radius: 10px; font-size: 0.85rem; line-height: 1.4; color-scheme: dark; }
+  .chat-full p { margin: 0 0 11px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .chat-full b { font-size: 0.75rem; font-weight: 600; } .chat-full .visitor b { color: var(--orange); }
+  .chat-full time { margin-left: 7px; color: var(--on-black-dim); font-size: 0.75rem; }
+  .chat-full .chatbot p { color: #D6D3E0; }
+  .chats .plain { margin: 0; padding: 8px 18px; color: var(--on-black-dim); font-size: 0.85rem; } .chat-full .plain { padding: 0 0 10px; }
+  .dark button:focus-visible, .chats :focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+  .chats .chat-row:focus-visible { outline-offset: -3px; }
   .toolbar .out + .out { margin-left: 8px; }
   .stats dd.note { margin-top: 2px; color: var(--text-dim); font-size: 0.78rem; font-weight: 400; letter-spacing: 0; line-height: 1.35; }
   .toolbar .out { flex-shrink: 0; color: var(--purple); background: var(--card); border: 1px solid var(--edge); border-radius: 10px; padding: 6px 14px; font-size: 0.82rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
@@ -158,6 +190,10 @@
   }
   @media (max-width: 480px) {
     .toolbar { flex-wrap: wrap; }
+    .chats-head p { order: 1; flex-basis: 100%; }
+    /* The date and the caret, then the question under them. */
+    .chats .chat-row { flex-wrap: wrap; justify-content: space-between; row-gap: 1px; }
+    .chat-row .first { order: 1; flex: 1 0 100%; }
     .outs { width: 100%; margin-top: 10px; }
     .toolbar .out { flex-grow: 1; padding: 8px 10px; text-align: center; }
     .stats { grid-template-columns: 1fr 1fr; }
@@ -249,8 +285,21 @@
     <div><dt>On the site now</dt><dd class="none" data-stat="now">Not available</dd></div>
     <div><dt>Visitors today</dt><dd class="none" data-stat="visitors">Not available</dd><dd class="note" id="countNote"></dd></div>
     <div><dt>Talk now, answered</dt><dd class="none" data-stat="answered">Not available</dd></div>
-    <div><dt>AI chats started</dt><dd class="none" data-stat="chats">Not available</dd></div>
+    <div><dt>AI chats started</dt><dd class="none" data-stat="chats">Not available</dd><dd class="note" id="chatsNote" hidden><button type="button" id="chatsBtn" aria-expanded="false" aria-controls="chatsPanel"></button></dd></div>
   </dl>
+  <section class="chats" id="chatsPanel" aria-label="AI chats started today" hidden>
+    <div class="chats-head">
+      <h2>AI chats</h2>
+      <p>Click a line to read the chat.</p>
+      <div class="pager" id="chatsPager" hidden>
+        <span id="chatsRange"></span>
+        <button type="button" id="chatsNewer" aria-label="Newer chats"><svg width="6" height="10" viewBox="0 0 6 10" fill="none" aria-hidden="true"><path d="M5 1L1 5l4 4"/></svg></button>
+        <button type="button" id="chatsOlder" aria-label="Older chats"><svg width="6" height="10" viewBox="0 0 6 10" fill="none" aria-hidden="true"><path d="M1 1l4 4-4 4"/></svg></button>
+      </div>
+    </div>
+    <p class="plain" id="chatsMessage" role="status" hidden></p>
+    <div id="chatsList"></div>
+  </section>
 
   <div class="toolbar">
     <h1>Recent meetings</h1>
@@ -299,9 +348,13 @@
   function formatTime(iso) {
     var t = new Date(iso);
     if (isNaN(t)) return iso || "";
-    var two = function (n) { return (n < 10 ? "0" : "") + n; };
     return ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][t.getDay()] + " " + (t.getMonth() + 1) + "/" + t.getDate() +
-      ", " + two(t.getHours()) + ":" + two(t.getMinutes());
+      ", " + clock(t);
+  }
+
+  function clock(t) {
+    var two = function (n) { return (n < 10 ? "0" : "") + n; };
+    return two(t.getHours()) + ":" + two(t.getMinutes());
   }
 
   function playChime() {
@@ -827,7 +880,157 @@
       dd.classList.toggle("none", !known);
     });
     document.getElementById("countNote").textContent = stats && stats.startedToday ? "Counting started today" : "";
+    showChatsButton(stats ? stats.chats : null);
+    if (chatsOpen()) loadChats();
   }
+
+  // ---- AI chats ----
+  // Today's chats, from the same list the number is counted from. What people
+  // typed is only ever set as text, never as HTML.
+  var CHATS_PER_PAGE = 5;
+  var chatsNote = document.getElementById("chatsNote");
+  var chatsBtn = document.getElementById("chatsBtn");
+  var chatsPanel = document.getElementById("chatsPanel");
+  var chatsList = document.getElementById("chatsList");
+  var chatsMessage = document.getElementById("chatsMessage");
+  var chats = [];        // today's, newest first
+  var chatRows = {};     // what has been drawn, by id
+  var chatsStart = 0;    // the first one on this page of the list
+  var chatsRequest = 0;  // only the newest answer counts
+  var chatsLabel = document.createTextNode("");
+  chatsBtn.appendChild(chatsLabel);
+  chatsBtn.appendChild(createIcon("caret", 10, 6, "M1 1l4 4 4-4", "none"));
+
+  function chatsOpen() { return !chatsPanel.hidden; }
+
+  // With no chats, or a number that couldn't be read, there is nothing to open.
+  function showChatsButton(n) {
+    var some = typeof n === "number" && n > 0;
+    if (some) chatsLabel.data = n === 1 ? "See the chat" : "See all " + n.toLocaleString("en-US") + " chats";
+    if (n === 0 && chatsOpen()) setChatsOpen(false);
+    chatsNote.hidden = !some && !chatsOpen();
+  }
+
+  function setChatsOpen(open) {
+    chatsPanel.hidden = !open;
+    chatsBtn.setAttribute("aria-expanded", String(open));
+    chatsNote.parentNode.classList.toggle("dark", open);
+    document.getElementById("stats").classList.toggle("open", open);
+    chatsRequest++;
+    if (open) { chatsStart = 0; loadChats(); return; }
+    chats = []; chatRows = {}; chatsList.textContent = "";
+    chatsMessage.hidden = true;
+  }
+
+  function getChats(query) {
+    return fetch("/api/control-room-chats" + query, { headers: authHeaders() }).then(function (r) {
+      if (r.status === 401) { showLogin("Session expired — log in again."); throw new Error("unauthorized"); }
+      if (!r.ok) throw new Error("no chats");
+      return r.json();
+    });
+  }
+
+  function say(text) { chatsMessage.textContent = text; chatsMessage.hidden = !text; }
+
+  function loadChats() {
+    var mine = ++chatsRequest;
+    if (!chats.length) say("Loading...");
+    getChats("").then(function (data) {
+      if (mine !== chatsRequest || !chatsOpen()) return;
+      // Someone reading further back stays on the same chats when a new one comes in.
+      var top = chatsStart && chats[chatsStart];
+      chats = data.chats;
+      if (top) chats.forEach(function (c, i) { if (c.id === top.id) chatsStart = i - (i % CHATS_PER_PAGE); });
+      say("");
+      var number = document.querySelector('[data-stat="chats"]');
+      number.textContent = chats.length.toLocaleString("en-US");
+      number.classList.remove("none");
+      showChatsButton(chats.length);
+      drawChats();
+    }).catch(function () { if (mine === chatsRequest && chatsOpen()) say("The chats couldn't be loaded. Refresh to try again."); });
+  }
+
+  function drawChats() {
+    if (chatsStart >= chats.length) chatsStart = Math.max(0, chats.length - 1);
+    chatsStart -= chatsStart % CHATS_PER_PAGE;
+    var end = Math.min(chatsStart + CHATS_PER_PAGE, chats.length);
+    var shown = chats.slice(chatsStart, end).map(function (c) { return chatRows[c.id] || (chatRows[c.id] = createChat(c)); });
+    [].slice.call(chatsList.children).forEach(function (node) {
+      if (!shown.some(function (row) { return row.root === node; })) node.remove();
+    });
+    // Moving an element would drop the cursor and its scrolling, so only place it if needed.
+    var next = null;
+    for (var i = shown.length - 1; i >= 0; i--) {
+      if (shown[i].root.parentNode !== chatsList || shown[i].root.nextSibling !== next) chatsList.insertBefore(shown[i].root, next);
+      next = shown[i].root;
+      if (!shown[i].full.hidden) loadChat(shown[i]);
+    }
+    document.getElementById("chatsPager").hidden = chats.length <= CHATS_PER_PAGE;
+    document.getElementById("chatsRange").textContent = (end - chatsStart > 1 ? (chatsStart + 1) + " to " + end : end) + " of " + chats.length;
+    document.getElementById("chatsNewer").disabled = !chatsStart;
+    document.getElementById("chatsOlder").disabled = end >= chats.length;
+  }
+
+  function createChat(c) {
+    var row = { id: c.id, drawn: 0, root: el("div", "chat"), button: el("button", "chat-row"), full: el("div", "chat-full") };
+    row.button.type = "button";
+    row.button.setAttribute("aria-expanded", "false");
+    row.button.appendChild(el("span", "time", formatTime(c.startedAt)));
+    row.button.appendChild(el("span", "first", c.first.replace(/\s+/g, " ").trim() || "No message was saved"));
+    row.button.appendChild(createIcon("caret", 10, 6, "M1 1l4 4 4-4", "none"));
+    row.full.hidden = true;
+    row.full.tabIndex = 0; // so the arrow keys can scroll it
+    row.full.setAttribute("role", "region");
+    row.full.setAttribute("aria-label", "The whole chat");
+    row.button.addEventListener("click", function () {
+      row.full.hidden = !row.full.hidden;
+      row.button.setAttribute("aria-expanded", String(!row.full.hidden));
+      if (!row.full.hidden) loadChat(row);
+    });
+    row.root.appendChild(row.button);
+    row.root.appendChild(row.full);
+    return row;
+  }
+
+  // Messages already on the page stay as they are and new ones go under them,
+  // so nobody loses their place.
+  function loadChat(row) {
+    if (!row.drawn && !row.full.firstChild) row.full.appendChild(el("p", "plain", "Loading..."));
+    getChats("?id=" + encodeURIComponent(row.id)).then(function (data) {
+      if (!row.drawn) row.full.textContent = "";
+      data.messages.slice(row.drawn).forEach(function (m) {
+        addMessage(row.full, "visitor", "Visitor", m.visitor, m.at);
+        addMessage(row.full, "chatbot", "Chatbot", m.chatbot, m.at);
+      });
+      row.drawn = Math.max(row.drawn, data.messages.length);
+      if (!row.drawn) row.full.appendChild(el("p", "plain", "No messages were saved for this chat."));
+    }).catch(function () {
+      if (row.drawn) return;
+      row.full.textContent = "";
+      row.full.appendChild(el("p", "plain", "This chat couldn't be loaded. Close it and open it to try again."));
+    });
+  }
+
+  function addMessage(box, className, who, text, at) {
+    if (!text) return;
+    var message = el("div", className);
+    var when = new Date(at);
+    message.appendChild(el("b", "", who));
+    if (!isNaN(when)) message.appendChild(el("time", "", clock(when)));
+    message.appendChild(el("p", "", text));
+    box.appendChild(message);
+  }
+
+  function turnPage(by) {
+    chatsStart += by * CHATS_PER_PAGE;
+    drawChats();
+    var other = document.getElementById(by > 0 ? "chatsNewer" : "chatsOlder");
+    if (document.getElementById(by > 0 ? "chatsOlder" : "chatsNewer").disabled) other.focus();
+  }
+
+  chatsBtn.addEventListener("click", function () { setChatsOpen(!chatsOpen()); });
+  document.getElementById("chatsNewer").addEventListener("click", function () { turnPage(-1); });
+  document.getElementById("chatsOlder").addEventListener("click", function () { turnPage(1); });
 
   function loadStats() {
     fetch("/api/control-room-stats", { headers: authHeaders() })
@@ -862,6 +1065,7 @@
     loginError.textContent = message || "";
     if (pollTimer) clearInterval(pollTimer);
     clearInterval(statsTimer);
+    if (chatsOpen()) setChatsOpen(false);
   }
 
   loginBtn.addEventListener("click", function () {
