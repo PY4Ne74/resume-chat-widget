@@ -1,0 +1,87 @@
+const { kvConfigured, listNotedTalkNowPings, saveTalkNowNote } = require("../lib/kv.js");
+
+// Rob's private notes on "talk now" clicks, used only by the control room page.
+// These hold people's names and email addresses, so both reading and saving
+// need the dashboard password. It is accepted in the Authorization header only
+// (never in the URL), and no cross-origin access is offered.
+const LIMITS = { name: 120, email: 200, company: 160, recording: 1000, notes: 4000 };
+const STATUSES = ["", "no_follow_up", "follow_up"];
+
+function isAuthorized(req) {
+  const expected = process.env.DASHBOARD_PASSWORD;
+  if (!expected) return false; // fail closed if no password is set at all
+  return (req.headers.authorization || "").replace(/^Bearer\s+/i, "") === expected;
+}
+
+// The full address for an https link, or null for anything else.
+function httpsLink(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && !url.username && !url.password ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+module.exports = async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+
+  if (req.method !== "GET" && req.method !== "POST") {
+    res.status(405).json({ error: "Method not allowed" });
+    return;
+  }
+
+  if (!isAuthorized(req)) {
+    res.status(401).json({ error: "Unauthorized" });
+    return;
+  }
+
+  if (!kvConfigured()) {
+    res.status(503).json({ error: "Storage is not set up" });
+    return;
+  }
+
+  try {
+    if (req.method === "GET") {
+      res.status(200).json({ pings: await listNotedTalkNowPings() });
+      return;
+    }
+
+    const body = req.body && typeof req.body === "object" ? req.body : {};
+    if (!Number.isSafeInteger(body.id) || body.id < 1) {
+      res.status(400).json({ error: "Unknown entry" });
+      return;
+    }
+    const status = body.status === undefined ? "" : body.status;
+    if (!STATUSES.includes(status)) {
+      res.status(400).json({ error: "Unknown status" });
+      return;
+    }
+    const note = { status };
+    for (const field of Object.keys(LIMITS)) {
+      const value = typeof body[field] === "string" ? body[field].trim() : "";
+      if (value.length > LIMITS[field]) {
+        res.status(400).json({ error: `That ${field} is too long` });
+        return;
+      }
+      note[field] = value;
+    }
+    if (note.recording) {
+      note.recording = httpsLink(note.recording);
+      if (!note.recording) {
+        res.status(400).json({ error: "The recording link has to start with https://" });
+        return;
+      }
+    }
+
+    const result = await saveTalkNowNote(body.id, note);
+    if (!result.found) {
+      res.status(404).json({ error: "Unknown entry" });
+      return;
+    }
+    res.status(200).json({ note: result.note });
+  } catch (err) {
+    console.error("talk-now-notes endpoint error:", err.name);
+    res.status(500).json({ error: "Something went wrong" });
+  }
+};

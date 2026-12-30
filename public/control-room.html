@@ -80,22 +80,52 @@
 
   .toolbar { display: flex; align-items: center; justify-content: space-between; margin: 24px 0 10px; }
   .log-list { background: var(--card); border-radius: 12px; padding: 4px 18px; }
-  .log-row {
-    border-top: 1px solid var(--hairline); padding: 12px 0;
-    display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 0.85rem;
-  }
-  .log-row:first-child { border-top: 0; }
-  .log-row .page { color: var(--text-dim); overflow-wrap: anywhere; }
+  .log-item { border-top: 1px solid var(--hairline); padding: 12px 0; font-size: 0.85rem; }
+  .log-item:first-child { border-top: 0; }
+  .log-row { display: flex; align-items: center; gap: 12px; }
+  .log-main { flex: 1; min-width: 0; }
+  .log-row .page { color: var(--text-dim); overflow-wrap: anywhere; margin-left: 10px; }
   .log-row .time { color: var(--text-dim); font-size: 0.75rem; white-space: nowrap; }
+  .play {
+    display: inline-flex; align-items: center; gap: 6px; background: var(--purple); color: #FFF; border: 1px solid var(--purple);
+    border-radius: 10px; padding: 6px 13px 6px 10px; font-size: 0.82rem; font-weight: 600; text-decoration: none;
+  }
+  .play:hover { background: var(--purple-dark); border-color: var(--purple-dark); }
+  .play:focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; }
+  .play[hidden] { display: none; }
+  .note-summary { margin-top: 9px; line-height: 1.5; }
+  .note-who { font-weight: 600; margin-right: 8px; overflow-wrap: anywhere; }
+  .note-text { color: var(--text-dim); margin-top: 3px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .note-form { background: var(--body); border-radius: 10px; padding: 14px; margin-top: 12px; }
+  .note-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .note-grid label { display: block; color: var(--text-dim); font-size: 0.78rem; font-weight: 600; }
+  .note-grid .wide { grid-column: 1 / -1; }
+  .note-grid input, .note-grid select, .note-grid textarea {
+    display: block; width: 100%; margin-top: 5px; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--edge);
+    background: var(--card); color: var(--text); font: inherit; font-size: 1rem; font-weight: 400;
+  }
+  .note-grid select { height: 42px; }
+  .note-grid textarea { min-height: 92px; resize: vertical; }
+  .note-grid :focus-visible { outline: 2px solid var(--purple); outline-offset: 1px; }
+  .note-actions { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+  .note-actions button, .note-actions button.secondary { width: auto; padding: 9px 18px; font-size: 0.85rem; }
+  .note-actions button:disabled { opacity: 0.6; cursor: default; }
+  .note-message { color: var(--red); font-size: 0.8rem; }
   .badge { display: inline-block; font-size: 0.68rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.04em; }
   .badge.hit { background: #ECE6FB; color: #5330C4; }
   .badge.miss { background: #FBE9EA; color: var(--red); }
+  .badge.follow_up { background: var(--text); color: #FFF; }
+  .badge.no_follow_up { background: var(--body); color: var(--text-dim); }
   .empty { color: var(--text-dim); text-align: center; padding: 36px 0; }
   .perm-hint { color: var(--text-dim); font-size: 0.8rem; line-height: 1.5; margin: 12px 0 0; }
   .perm-hint:empty { display: none; }
   @media (max-width: 480px) {
     .top { padding-left: 16px; padding-right: 16px; }
     .main { padding-left: 12px; padding-right: 12px; }
+    .log-row { flex-wrap: wrap; }
+    .log-main { flex-basis: 100%; }
+    .log-row .time { flex: 1; }
+    .note-grid { grid-template-columns: minmax(0, 1fr); }
   }
   @media (prefers-reduced-motion: reduce) { .notif-banner { animation: none; } }
 </style>
@@ -287,35 +317,258 @@
     notifBanner.classList.remove("show");
   });
 
-  function renderLog(pings) {
-    logList.innerHTML = "";
-    if (!pings || !pings.length) {
-      logList.innerHTML = '<div class="empty">No clicks yet.</div>';
+  // ---- Recent activity and call notes ----
+  // The list is polled every 1.5s, so each entry keeps its own element and is
+  // only touched when its data changes. That way an open notes form keeps what
+  // is typed in it. Everything shown is set as text, never as HTML.
+  var STATUS_LABELS = { follow_up: "Follow up needed", no_follow_up: "No follow up needed" };
+  var FIELDS = ["name", "email", "company", "status", "recording", "notes"];
+  var LINK_ERROR = "The recording link has to start with https://";
+  var recent = [];      // newest clicks, from the poll
+  var noted = {};       // every entry with a saved note, by id, however old
+  var items = {};       // what is on the page, by id
+  var requestCount = 0; // a poll that started before a save finished is ignored
+  var ignoreBefore = 0;
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  }
+
+  // The full address for an https link, or "" for anything else.
+  function httpsLink(value) {
+    try {
+      var url = new URL(value);
+      return url.protocol === "https:" && !url.username && !url.password ? url.href : "";
+    } catch (e) { return ""; }
+  }
+
+  function createPlay() {
+    var link = el("a", "play");
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.setAttribute("aria-label", "Play the recording in a new tab");
+    var ns = "http://www.w3.org/2000/svg";
+    var icon = document.createElementNS(ns, "svg");
+    icon.setAttribute("width", "10");
+    icon.setAttribute("height", "12");
+    icon.setAttribute("viewBox", "0 0 10 12");
+    icon.setAttribute("aria-hidden", "true");
+    var shape = document.createElementNS(ns, "path");
+    shape.setAttribute("d", "M1 1l8 5-8 5z");
+    shape.setAttribute("fill", "#FFF");
+    icon.appendChild(shape);
+    link.appendChild(icon);
+    link.appendChild(document.createTextNode("Play"));
+    return link;
+  }
+
+  function createItem(p) {
+    var item = { id: p.id, note: null, root: el("div", "log-item"), form: null };
+    var row = el("div", "log-row");
+    var main = el("div", "log-main");
+    main.appendChild(el("span", "badge " + (p.wasAvailable ? "hit" : "miss"), p.wasAvailable ? "answered live" : "missed — you were away"));
+    main.appendChild(el("span", "page", p.page || ""));
+    item.button = el("button", "secondary", "Notes");
+    item.button.type = "button";
+    item.button.setAttribute("aria-expanded", "false");
+    item.button.addEventListener("click", function () { toggleForm(item); });
+    row.appendChild(main);
+    row.appendChild(el("span", "time", formatTime(p.timestamp)));
+    item.play = createPlay();
+    row.appendChild(item.play);
+    row.appendChild(item.button);
+    item.summary = el("div", "note-summary");
+    item.root.appendChild(row);
+    item.root.appendChild(item.summary);
+    showSummary(item);
+    return item;
+  }
+
+  function showSummary(item) {
+    var note = item.note;
+    var recording = note ? httpsLink(note.recording) : "";
+    item.play.hidden = !recording;
+    if (recording) item.play.href = recording;
+    else item.play.removeAttribute("href");
+    item.summary.textContent = "";
+    item.summary.hidden = !note;
+    if (!note) return;
+    var who = [note.name, note.company, note.email].filter(Boolean).join(" · ");
+    if (who) item.summary.appendChild(el("span", "note-who", who));
+    if (STATUS_LABELS[note.status]) item.summary.appendChild(el("span", "badge " + note.status, STATUS_LABELS[note.status]));
+    if (note.notes) item.summary.appendChild(el("div", "note-text", note.notes));
+  }
+
+  function addField(grid, form, name, label, input, wide) {
+    var wrap = el("label", wide ? "wide" : "", label);
+    input.name = name;
+    input.autocomplete = "off";
+    wrap.appendChild(input);
+    grid.appendChild(wrap);
+    form.inputs[name] = input;
+  }
+
+  function textInput(type, max) {
+    var input = el("input");
+    input.type = type;
+    input.maxLength = max;
+    return input;
+  }
+
+  function createForm(item) {
+    var form = { root: el("form", "note-form"), inputs: {}, saving: false };
+    form.root.noValidate = true;
+    var grid = el("div", "note-grid");
+    addField(grid, form, "name", "Name", textInput("text", 120));
+    addField(grid, form, "email", "Email address", textInput("email", 200));
+    addField(grid, form, "company", "Company name", textInput("text", 160));
+    var select = el("select");
+    [["", "Choose a status"], ["no_follow_up", STATUS_LABELS.no_follow_up], ["follow_up", STATUS_LABELS.follow_up]].forEach(function (o) {
+      var option = el("option", "", o[1]);
+      option.value = o[0];
+      select.appendChild(option);
+    });
+    addField(grid, form, "status", "Status", select);
+    var link = textInput("url", 1000);
+    link.placeholder = "https://";
+    addField(grid, form, "recording", "Recording link", link, true);
+    var area = el("textarea");
+    area.maxLength = 4000;
+    addField(grid, form, "notes", "Notes", area, true);
+    var actions = el("div", "note-actions");
+    form.save = el("button", "", "Save");
+    form.save.type = "submit";
+    var cancel = el("button", "secondary", "Cancel");
+    cancel.type = "button";
+    form.message = el("span", "note-message");
+    form.message.setAttribute("role", "status");
+    actions.appendChild(form.save);
+    actions.appendChild(cancel);
+    actions.appendChild(form.message);
+    form.root.appendChild(grid);
+    form.root.appendChild(actions);
+    cancel.addEventListener("click", function () { if (!form.saving) { fillForm(item); setOpen(item, false); renderLog(); } });
+    form.root.addEventListener("submit", function (e) { e.preventDefault(); saveNote(item); });
+    item.form = form;
+    item.root.appendChild(form.root);
+    fillForm(item);
+  }
+
+  function fillForm(item) {
+    FIELDS.forEach(function (f) { item.form.inputs[f].value = (item.note && item.note[f]) || ""; });
+    item.form.message.textContent = "";
+  }
+
+  function isDirty(item) {
+    return !!item.form && FIELDS.some(function (f) { return item.form.inputs[f].value !== ((item.note && item.note[f]) || ""); });
+  }
+
+  function setOpen(item, open) {
+    item.form.root.hidden = !open;
+    item.summary.hidden = open || !item.note;
+    item.button.setAttribute("aria-expanded", String(open));
+  }
+
+  // Closing with the Notes button keeps unsaved typing; Cancel throws it away.
+  function toggleForm(item) {
+    if (!item.form) { createForm(item); setOpen(item, true); item.form.inputs.name.focus(); return; }
+    setOpen(item, item.form.root.hidden);
+  }
+
+  function saveNote(item) {
+    var form = item.form;
+    if (form.saving) return;
+    var sent = { id: item.id };
+    FIELDS.forEach(function (f) { sent[f] = form.inputs[f].value; });
+    if (sent.recording.trim() && !httpsLink(sent.recording.trim())) {
+      form.message.textContent = LINK_ERROR;
+      form.inputs.recording.focus();
       return;
     }
-    pings.forEach(function (p) {
-      var row = document.createElement("div");
-      row.className = "log-row";
-      var left = document.createElement("div");
-      var badge = document.createElement("span");
-      badge.className = "badge " + (p.wasAvailable ? "hit" : "miss");
-      badge.textContent = p.wasAvailable ? "answered live" : "missed — you were away";
-      left.appendChild(badge);
-      var page = document.createElement("span");
-      page.className = "page";
-      page.style.marginLeft = "10px";
-      page.textContent = p.page || "";
-      left.appendChild(page);
-      var time = document.createElement("span");
-      time.className = "time";
-      time.textContent = formatTime(p.timestamp);
-      row.appendChild(left);
-      row.appendChild(time);
-      logList.appendChild(row);
+    form.saving = true;
+    form.save.disabled = true;
+    form.save.textContent = "Saving...";
+    form.message.textContent = "";
+    fetch("/api/talk-now-notes", { method: "POST", headers: authHeaders(), body: JSON.stringify(sent) })
+      .then(function (r) {
+        if (r.status === 401) { showLogin("Session expired — log in again."); throw new Error("unauthorized"); }
+        if (!r.ok) throw new Error("not saved");
+        return r.json();
+      })
+      .then(function (data) {
+        ignoreBefore = requestCount + 1;
+        recent.forEach(function (p) { if (p.id === item.id) p.note = data.note; });
+        if (data.note) noted[item.id] = Object.assign({}, item.ping, { note: data.note });
+        else delete noted[item.id];
+        item.note = data.note;
+        showSummary(item);
+        // Anything typed while it was saving stays in the open form.
+        if (FIELDS.every(function (f) { return form.inputs[f].value === sent[f]; })) { fillForm(item); setOpen(item, false); }
+        else item.summary.hidden = true;
+        renderLog();
+      })
+      .catch(function () { form.message.textContent = "That didn't save. Your notes are still here, so try again."; })
+      .then(function () { form.saving = false; form.save.disabled = false; form.save.textContent = "Save"; });
+  }
+
+  // The newest clicks, then any older ones that have notes.
+  function renderLog() {
+    var wanted = {};
+    recent.forEach(function (p) { wanted[p.id] = p; });
+    Object.keys(noted).forEach(function (id) { if (!wanted[id]) wanted[id] = noted[id]; });
+    Object.keys(items).forEach(function (id) {
+      if (wanted[id]) return;
+      var form = items[id].form;
+      if (form && (!form.root.hidden || isDirty(items[id]))) { wanted[id] = items[id].ping; return; } // still being written
+      items[id].root.remove();
+      delete items[id];
+    });
+    var ids = Object.keys(wanted).map(Number).sort(function (a, b) { return b - a; });
+    var empty = logList.querySelector(".empty");
+    if (empty && ids.length) empty.remove();
+    if (!empty && !ids.length) logList.appendChild(el("div", "empty", "No clicks yet."));
+    var next = null;
+    ids.reverse().forEach(function (id) {
+      var p = wanted[id];
+      var item = items[id] || (items[id] = createItem(p));
+      var clean = !isDirty(item);
+      item.ping = p;
+      if (JSON.stringify(item.note) !== JSON.stringify(p.note || null)) {
+        item.note = p.note || null;
+        showSummary(item);
+        if (item.form) {
+          if (clean && !item.form.saving) fillForm(item);
+          item.summary.hidden = !item.form.root.hidden || !item.note;
+        }
+      }
+      // Moving an element would drop the cursor, so only place it if needed.
+      if (item.root.parentNode !== logList || item.root.nextSibling !== next) logList.insertBefore(item.root, next);
+      next = item.root;
     });
   }
 
+  function loadNoted() {
+    var mine = ++requestCount;
+    fetch("/api/talk-now-notes", { headers: authHeaders() })
+      .then(function (r) { if (!r.ok) throw new Error("no notes"); return r.json(); })
+      .then(function (data) {
+        if (mine < ignoreBefore) return;
+        noted = {};
+        (data.pings || []).forEach(function (p) { noted[p.id] = p; });
+        renderLog();
+      })
+      .catch(function () { /* the newest entries still show their notes */ });
+  }
+
+  window.addEventListener("beforeunload", function (e) {
+    if (Object.keys(items).some(function (id) { return isDirty(items[id]); })) e.preventDefault();
+  });
+
   function poll() {
+    var mine = ++requestCount;
     fetch("/api/talk-now-poll", { headers: authHeaders() })
       .then(function (r) {
         if (r.status === 401) { showLogin("Session expired — log in again."); throw new Error("unauthorized"); }
@@ -324,7 +577,14 @@
       .then(function (data) {
         if (data.configured === false) return;
         var pings = data.pings || [];
-        renderLog(pings);
+        if (mine >= ignoreBefore) {
+          recent = pings;
+          pings.forEach(function (p) {
+            if (p.note) noted[p.id] = p;
+            else delete noted[p.id];
+          });
+          renderLog();
+        }
         if (pings.length) {
           var newest = pings[0];
           if (newest.id > lastSeenId) {
@@ -349,6 +609,7 @@
     }
     loadAvailability();
     poll();
+    loadNoted();
     if (pollTimer) clearInterval(pollTimer);
     pollTimer = setInterval(poll, 1500);
   }
@@ -366,7 +627,7 @@
     showApp();
   });
   passwordInput.addEventListener("keydown", function (e) { if (e.key === "Enter") loginBtn.click(); });
-  refreshBtn.addEventListener("click", poll);
+  refreshBtn.addEventListener("click", function () { poll(); loadNoted(); });
 
   if (password) showApp();
 })();
