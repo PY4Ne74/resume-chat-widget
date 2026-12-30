@@ -1,8 +1,9 @@
-const { kvConfigured, listNotedTalkNowPings, saveTalkNowNote } = require("../lib/kv.js");
+const { kvConfigured, listNotedTalkNowPings, saveTalkNowNote, deleteTalkNowPing } = require("../lib/kv.js");
 
 // Rob's private notes on "talk now" clicks, used only by the control room page.
-// These hold people's names and email addresses, so both reading and saving
-// need the dashboard password. It is accepted in the Authorization header only
+// GET lists them, POST saves one, and DELETE ?id= removes a click and its note.
+// These hold people's names and email addresses, so all three need the
+// dashboard password. It is accepted in the Authorization header only
 // (never in the URL), and no cross-origin access is offered.
 const LIMITS = { name: 120, email: 200, company: 160, recording: 1000, notes: 4000 };
 const STATUSES = ["", "no_follow_up", "follow_up"];
@@ -26,7 +27,7 @@ function httpsLink(value) {
 module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
 
-  if (req.method !== "GET" && req.method !== "POST") {
+  if (!["GET", "POST", "DELETE"].includes(req.method)) {
     res.status(405).json({ error: "Method not allowed" });
     return;
   }
@@ -44,6 +45,17 @@ module.exports = async (req, res) => {
   try {
     if (req.method === "GET") {
       res.status(200).json({ pings: await listNotedTalkNowPings() });
+      return;
+    }
+
+    if (req.method === "DELETE") {
+      const id = String((req.query && req.query.id) || "");
+      if (!/^[1-9]\d{0,14}$/.test(id)) {
+        res.status(400).json({ error: "Unknown entry" });
+        return;
+      }
+      await deleteTalkNowPing(Number(id));
+      res.status(200).json({ deleted: true });
       return;
     }
 
