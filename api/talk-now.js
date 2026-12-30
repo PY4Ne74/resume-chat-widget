@@ -1,8 +1,9 @@
 const { kvConfigured, getAvailability, recordTalkNowPing } = require("../lib/kv.js");
+const { alertClick } = require("../lib/phone-alerts.js");
 
 const MAX_PAGE_LENGTH = 300;
 const RATE_LIMIT_WINDOW_MS = 60 * 1000;
-const RATE_LIMIT_MAX_REQUESTS = 3;
+const RATE_LIMIT_MAX_REQUESTS = 10; // several people can share one office address
 
 // Same in-memory, per-instance approach as api/chat.js — proportionate for a
 // personal resume site, just stops a script from spamming pings.
@@ -63,9 +64,14 @@ module.exports = async (req, res) => {
   }
 
   // Record the click regardless of availability — Rob still wants to see a
-  // missed attempt in the control room, and this must never block the
-  // visitor-facing response.
-  recordTalkNowPing({ page: safePage, wasAvailable: available, ip }).catch(() => {});
+  // missed attempt in the control room. The website opens the Meet before it
+  // sends this request and doesn't wait for the answer, so finishing both
+  // first costs the visitor nothing, and Vercel may stop work left for after
+  // the answer. Neither one throws, and the alert has its own time limit.
+  await Promise.all([
+    recordTalkNowPing({ page: safePage, wasAvailable: available, ip }),
+    alertClick({ headers: req.headers, page: safePage }),
+  ]);
 
   res.status(200).json({ available });
 };

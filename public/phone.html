@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-title" content="Pásale">
+<title>Pásale</title>
+<link rel="manifest" href="/phone.webmanifest">
+<link rel="apple-touch-icon" href="/icons/pasale-180.png">
+<link rel="icon" href="/icons/pasale-192.png">
+<style>
+  /* Same look as the control room: black on top, light gray body, white cards, purple for what you press. */
+  :root {
+    color-scheme: light;
+    --black:#000; --on-black:#F5F4FA; --body:#E9E7EE; --card:#FFF; --text:#15131C; --text-dim:#5D596B;
+    --purple:#6440D8; --purple-dark:#5330C4; --edge:#CDC9D8; --red:#B81F2B;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0; min-height: 100vh; background: var(--body); color: var(--text);
+    font: 1rem/1.45 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-text-size-adjust: 100%;
+  }
+  .top { background: var(--black); color: var(--on-black); padding: calc(18px + env(safe-area-inset-top)) 20px 18px; }
+  .brand { display: flex; align-items: center; justify-content: center; gap: 12px; }
+  .brand img { width: 36px; height: 36px; border-radius: 9px; }
+  .brand span { font-weight: 600; font-size: 1.15rem; letter-spacing: 0.2em; margin-right: -0.2em; text-transform: uppercase; }
+  main { max-width: 480px; margin: 0 auto; padding: 16px 16px calc(28px + env(safe-area-inset-bottom)); display: grid; gap: 14px; }
+  .card { background: var(--card); border: 1px solid var(--edge); border-radius: 14px; padding: 20px; }
+  .card.now { background: var(--black); border-color: var(--black); color: var(--on-black); }
+  h1 { font-size: 1.3rem; line-height: 1.25; margin: 0 0 6px; }
+  p { margin: 0; color: var(--text-dim); }
+  .now p { color: #C9C6D6; }
+  p + p { margin-top: 10px; }
+  ol { margin: 12px 0 0; padding-left: 1.3em; }
+  li + li { margin-top: 8px; }
+  label { display: block; font-weight: 600; margin: 18px 0 6px; }
+  input { width: 100%; font: inherit; padding: 12px 14px; border: 1px solid #8D889C; border-radius: 10px; background: #FFF; color: var(--text); }
+  .button {
+    display: block; width: 100%; margin-top: 16px; padding: 14px 16px; min-height: 50px; border: 0; border-radius: 10px;
+    background: var(--purple); color: #FFF; font: inherit; font-weight: 600; text-align: center; text-decoration: none; cursor: pointer;
+  }
+  .button:active { background: var(--purple-dark); }
+  .button:disabled { opacity: 0.6; }
+  .button.quiet { background: #FFF; color: var(--text); border: 1px solid #8D889C; }
+  .links { display: flex; justify-content: space-between; gap: 12px; padding: 0 4px; }
+  .links a, .links button { background: none; border: 0; padding: 10px 0; font: inherit; color: var(--purple-dark); text-decoration: underline; cursor: pointer; }
+  .message { margin-top: 12px; color: var(--text); }
+  .message:empty { margin: 0; }
+  .message.bad { color: var(--red); }
+  :focus-visible { outline: 3px solid #8F6BFF; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<header class="top"><div class="brand"><img src="/icons/pasale-192.png" alt=""><span>Pásale</span></div></header>
+<main>
+  <section class="card" id="loading"><p>Checking your alerts…</p></section>
+
+  <section class="card" id="install" hidden>
+    <h1>Add Pásale to your Home Screen</h1>
+    <p>Your iPhone only allows alerts from there.</p>
+    <ol>
+      <li>Open this page in Safari.</li>
+      <li>Tap <b>Share</b>. If you don't see it, tap the three dots first.</li>
+      <li>Tap <b>Add to Home Screen</b>, then <b>Add</b>. If you see <b>Open as Web App</b>, leave it on.</li>
+      <li>Open Pásale from your Home Screen.</li>
+    </ol>
+  </section>
+
+  <section class="card" id="unsupported" hidden>
+    <h1>This browser can't show alerts</h1>
+    <p>On an iPhone, update to the newest iOS. On anything else, try Chrome.</p>
+  </section>
+
+  <form class="card" id="setup" hidden>
+    <h1>Get an alert when someone wants to talk</h1>
+    <p>It comes up on this <span class="device">phone</span> even when the control room is closed.</p>
+    <input type="text" name="username" value="Pásale" autocomplete="username" hidden>
+    <label for="password">Control room password</label>
+    <input id="password" type="password" autocomplete="current-password" required>
+    <button class="button" id="turnOn" disabled>Turn on alerts</button>
+    <p class="message" id="setupMessage" role="status"></p>
+  </form>
+
+  <section class="card now" id="now" hidden>
+    <h1>Someone wants to talk</h1>
+    <p id="nowText"></p>
+    <a class="button" id="join" target="_blank" rel="noopener">Join your meeting room</a>
+  </section>
+
+  <section class="card" id="on" hidden>
+    <h1>Alerts are on</h1>
+    <p id="onText"></p>
+    <p id="lastText"></p>
+    <button class="button quiet" id="test" type="button">Send a test alert</button>
+    <p class="message" id="testMessage" role="status"></p>
+  </section>
+
+  <nav class="links" id="links" hidden>
+    <a href="/control-room.html" target="_blank" rel="noopener">Open the control room</a>
+    <button type="button" id="turnOff">Turn off alerts</button>
+  </nav>
+</main>
+<script>
+(function () {
+  // Same Meet link as the website card and the control room.
+  var MEET_URL = "https://meet.google.com/fax-fpax-onr";
+  var NOW_MINUTES = 10; // how long a click stays at the top
+  var CHECK_EVERY_MS = 20000;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var isApple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  var isComputer = !isApple && !/Android/.test(navigator.userAgent);
+  var fromHomeScreen = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+  var registration = null;
+  var publicKey = null;
+  var subscription = null;
+  var isOn = false;
+
+  $("join").href = MEET_URL;
+  if (isComputer) document.querySelector(".device").textContent = "computer";
+
+  function show(ids) {
+    ["loading", "install", "unsupported", "setup", "now", "on", "links"].forEach(function (id) { $(id).hidden = ids.indexOf(id) < 0; });
+  }
+
+  function say(id, text, bad) {
+    $(id).textContent = text;
+    $(id).className = "message" + (bad ? " bad" : "");
+  }
+
+  function ask(body, password) {
+    var headers = { "Content-Type": "application/json" };
+    if (password) headers.Authorization = "Bearer " + password;
+    return fetch("/api/phone-alerts", { method: "POST", headers: headers, body: JSON.stringify(body) }).then(function (r) {
+      if (!r.ok) { var e = new Error("answer " + r.status); e.status = r.status; throw e; }
+      return r.json();
+    });
+  }
+
+  function ago(ms) {
+    var minutes = Math.floor(ms / 60000);
+    return minutes < 1 ? "Just now" : minutes === 1 ? "1 minute ago" : minutes + " minutes ago";
+  }
+
+  function day(iso) {
+    return new Date(iso).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  }
+
+  function render(status) {
+    isOn = status.on;
+    if (!isOn) { show(["setup"]); return; }
+    var last = status.last;
+    var age = last ? Math.max(0, Date.now() - Date.parse(last.timestamp)) : Infinity;
+    var fresh = age < NOW_MINUTES * 60000;
+    if (fresh) $("nowText").textContent = ago(age) + (last.page ? ", from " + last.page + "." : ".");
+    $("onText").textContent = status.available
+      ? "You're set to available, so visitors can see the button."
+      : "You're set to away, so visitors don't see the button. Turn it on in the control room.";
+    $("lastText").textContent = last && !fresh ? "Last click: " + day(last.timestamp) + "." : "";
+    show(fresh ? ["now", "on", "links"] : ["on", "links"]);
+  }
+
+  function refresh() {
+    if (!subscription) { render({ on: false }); return Promise.resolve(); }
+    return ask({ action: "status", endpoint: subscription.endpoint }).then(render).catch(function () {
+      // Leave what's on screen; on a first load, at least offer the way in.
+      if ($("loading").hidden) return;
+      render({ on: true, available: true, last: null });
+      $("onText").textContent = "Couldn't reach Pásale just now. Check your connection.";
+    });
+  }
+
+  function keyBytes(text) {
+    var raw = atob(text.replace(/-/g, "+").replace(/_/g, "/"));
+    return Uint8Array.from(raw, function (c) { return c.charCodeAt(0); });
+  }
+
+  function subscribe() {
+    var options = { userVisibleOnly: true, applicationServerKey: keyBytes(publicKey) };
+    return registration.pushManager.subscribe(options).catch(function (err) {
+      // An older sign-up made with another key has to go first.
+      if (err.name !== "InvalidStateError") throw err;
+      return registration.pushManager.getSubscription()
+        .then(function (old) { return old && old.unsubscribe(); })
+        .then(function () { return registration.pushManager.subscribe(options); });
+    });
+  }
+
+  $("setup").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var password = $("password").value;
+    if (!password || !publicKey) return;
+    $("turnOn").disabled = true;
+    say("setupMessage", "Turning on…");
+    // The phone only asks for permission straight after a tap, so this has
+    // to come before anything else.
+    subscribe().then(function (sub) {
+      subscription = sub;
+      return ask({ action: "on", subscription: sub.toJSON(), computer: isComputer }, password);
+    }).then(function (status) {
+      $("password").value = "";
+      say("setupMessage", "");
+      render(status);
+    }).catch(function (err) {
+      if (err.status === 401) say("setupMessage", "That password didn't work.", true);
+      else if (Notification.permission === "denied") say("setupMessage", isComputer
+        ? "This browser is blocking alerts from Pásale. Allow notifications for this site in the browser's settings, then try again."
+        : "Alerts are blocked for Pásale. On an iPhone, turn them on in Settings, Notifications, Pásale, then try again.", true);
+      else say("setupMessage", "That didn't work. Try again in a moment.", true);
+    }).then(function () { $("turnOn").disabled = false; });
+  });
+
+  $("test").addEventListener("click", function () {
+    $("test").disabled = true;
+    say("testMessage", "Sending…");
+    ask({ action: "test", endpoint: subscription.endpoint }).then(function (r) {
+      if (r.sent) say("testMessage", "Sent. It should come up in a few seconds.");
+      else say("testMessage", "The alert service turned it down. Turn alerts off and on again.", true);
+    }).catch(function () {
+      say("testMessage", "That didn't send. Try again in a moment.", true);
+    }).then(function () { setTimeout(function () { $("test").disabled = false; }, 5000); });
+  });
+
+  $("turnOff").addEventListener("click", function () {
+    var endpoint = subscription.endpoint;
+    ask({ action: "off", endpoint: endpoint }).then(function () { return subscription.unsubscribe(); }).then(function () {
+      subscription = null;
+      say("testMessage", "");
+      render({ on: false });
+    }).catch(function () { say("testMessage", "That didn't turn off. Try again in a moment.", true); });
+  });
+
+  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+    show([isApple && !fromHomeScreen ? "install" : "unsupported"]);
+    return;
+  }
+
+  navigator.serviceWorker.register("/phone-sw.js", { scope: "/phone" })
+    .then(function () { return navigator.serviceWorker.ready; })
+    .then(function (r) { registration = r; return r.pushManager.getSubscription(); })
+    .then(function (sub) { subscription = sub; return refresh(); })
+    .then(function () { return fetch("/api/phone-alerts"); })
+    .then(function (r) { if (!r.ok) throw new Error("no key"); return r.json(); })
+    .then(function (d) { publicKey = d.publicKey; $("turnOn").disabled = false; })
+    .catch(function () {
+      if (isOn) return;
+      show(["setup"]);
+      say("setupMessage", "Couldn't reach Pásale. Close this and open it again.", true);
+    });
+
+  function check() { if (isOn && !document.hidden) refresh(); }
+  document.addEventListener("visibilitychange", check);
+  setInterval(check, CHECK_EVERY_MS);
+})();
+</script>
+</body>
+</html>
