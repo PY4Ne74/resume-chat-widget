@@ -33,8 +33,8 @@ self.addEventListener("push", (event) => {
   const [title, body] = words(alert);
   event.waitUntil(self.registration.showNotification(title, {
     body,
-    icon: "/icons/pasale-192.png",
-    badge: "/icons/pasale-192.png",
+    icon: "/icons/pasale-alerts-192.png",
+    badge: "/icons/pasale-alerts-192.png",
   }));
 });
 
